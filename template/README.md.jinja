@@ -220,7 +220,7 @@ Released under the {{ license }} licence. See [LICENSE](LICENSE).
 The template this came from keeps improving. To pull in later changes:
 
 ```bash
-git commit -am "wip"   # copier update needs a clean working tree
+git add -A && git commit -m "wip"   # copier update needs everything committed, new files too
 uvx copier update
 ```
 

@@ -264,7 +264,7 @@ floor. Your answers are recorded in `.copier-answers.yml`, so you can pull in la
 changes without starting over.
 
 ```bash
-git commit -am "wip"   # copier update needs a clean working tree
+git add -A && git commit -m "wip"   # copier update needs everything committed, new files too
 uvx copier update
 ```
 
@@ -342,6 +342,7 @@ the project already exists, re-ask just that question and keep the rest of your
 answers:
 
 ```bash
+git add -A && git commit -m "wip"
 uvx copier update --skip-answered --ask license
 ```
 
@@ -356,8 +357,10 @@ is required"** — git has no name or email set, so the `--data` lines passed an
 answer. Nothing has been created yet. Run the `git config --global` command from the
 last line of the error, then run `uvx copier copy` again.
 
-**Copier refuses to update with "dirty" in the message** — `copier update` needs a
-clean working tree. Commit or stash your changes first.
+**Copier refuses to update with "dirty" in the message** — `copier update` needs
+everything committed, including files git is not tracking yet, such as the `uv.lock`
+that `uv sync` writes. A plain `git stash` leaves those behind, so commit instead with
+`git add -A && git commit -m "wip"` and update again.
 
 **Something else** — open an issue on this repository.
 
