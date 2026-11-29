@@ -295,7 +295,7 @@ def test_docs_reference_page_points_at_the_package(tmp_path: Path) -> None:
 
 
 def test_docs_workflow_needs_github_actions_too(tmp_path: Path) -> None:
-    """Pages deploys from a workflow, so the docs workflow is useless on its own."""
+    """The docs workflow is CI, so it only exists alongside the other workflows."""
     alone = render(tmp_path / "alone", features=["docs"])
     with_ci = render(tmp_path / "with_ci", features=["docs", "github_actions"])
 
@@ -303,13 +303,14 @@ def test_docs_workflow_needs_github_actions_too(tmp_path: Path) -> None:
     assert (with_ci / ".github/workflows/docs.yml").is_file()
 
 
-def test_docs_workflow_deploys_only_from_main(tmp_path: Path) -> None:
-    project = render(tmp_path / "project", features=["docs", "github_actions"])
+def test_docs_are_built_but_never_published(tmp_path: Path) -> None:
+    """Publishing is the participant's call, and a private repository may not allow it."""
+    project = render(
+        tmp_path / "project", features=["docs", "github_actions"], github_owner="example-org"
+    )
 
     workflow = yaml.safe_load((project / ".github/workflows/docs.yml").read_text())
-    assert workflow["permissions"] == {"contents": "read"}, "write scope belongs on the job"
-    assert workflow["jobs"]["deploy"]["if"] == "github.ref == 'refs/heads/main'"
-    assert workflow["jobs"]["deploy"]["permissions"] == {"pages": "write", "id-token": "write"}
-    # Per-ref concurrency: a pull request build must not cancel a live deploy.
-    assert workflow["concurrency"]["group"] == "pages-${{ github.ref }}"
-    assert "refs/heads/main" in workflow["concurrency"]["cancel-in-progress"]
+    assert workflow["permissions"] == {"contents": "read"}
+    assert list(workflow["jobs"]) == ["build"]
+    assert "pages" not in (project / ".github/workflows/docs.yml").read_text()
+    assert "site_url" not in (project / "mkdocs.yml").read_text()

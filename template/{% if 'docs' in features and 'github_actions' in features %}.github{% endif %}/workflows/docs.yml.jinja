@@ -10,11 +10,8 @@ permissions:
   contents: read
 
 concurrency:
-  # One run per ref, so a pull request build never cancels a deployment of main.
-  # Superseded pull request builds are cancelled; a deploy in flight is not,
-  # because a half-published site is worse than a slightly stale one.
-  group: pages-${{ '{{' }} github.ref }}
-  cancel-in-progress: ${{ '{{' }} github.ref != 'refs/heads/main' }}
+  group: docs-${{ '{{' }} github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -27,25 +24,5 @@ jobs:
           enable-cache: true
       - run: uv sync
       # --strict turns a broken link or an unresolvable docstring reference into
-      # a failure here, rather than a hole in the published site.
+      # a failure here, rather than a hole in the site.
       - run: uv run mkdocs build --strict
-      - uses: actions/upload-pages-artifact@v4
-        with:
-          path: site
-
-  deploy:
-    name: Deploy to Pages
-    # Only the default branch publishes. A pull request still builds, so a
-    # broken docs change is caught before it can be merged.
-    if: github.ref == 'refs/heads/main'
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ '{{' }} steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
