@@ -24,12 +24,19 @@ Then install this project and check that it works:
 
 ```bash
 uv sync
+{% if 'pre-commit' in features -%}
+uv run pre-commit install
+{% endif -%}
 uv run pytest
 ```
 
 `uv sync` creates a virtual environment and installs PsiQDK into it. You never need
 to activate anything; prefix commands with `uv run`.
-
+{% if 'pre-commit' in features %}
+`uv run pre-commit install` sets up the git hook that runs the [checks](#checks)
+before each commit. It needs a git repository, so run `git init` first if you
+have not.
+{% endif %}
 If the tests pass, your environment is good and you can start work.
 {% if 'devcontainer' in features and use_github %}
 ### Or skip local setup entirely
@@ -181,11 +188,11 @@ uv run pyright
 ```
 {% endif %}
 {%- if 'pre-commit' in features %}
-Run the checks automatically before each commit. Install the git hook once:
+The git hook you installed during setup runs these checks before each commit. To
+run them over every file at any time:
 
 ```bash
-uv run pre-commit install
-uv run pre-commit run --all-files   # or run them over everything, any time
+uv run pre-commit run --all-files
 ```
 
 The hooks include a 5 MB large-file guard. A large data file is painful to remove
