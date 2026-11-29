@@ -3,7 +3,7 @@
 # See README.md for the participant-facing walkthrough and CONTRIBUTING.md for
 # how to add a question.
 
-_min_copier_version: "9.0.0"
+_min_copier_version: "9.19.1"
 
 # Only `template/` is copied into a generated project, so the files in this
 # directory (README, CONTRIBUTING, tests, CI) stay with the template.
