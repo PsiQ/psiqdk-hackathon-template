@@ -108,6 +108,25 @@ def test_readme_documents_only_the_selected_features(tmp_path: Path) -> None:
     assert "## Checks" not in bare
 
 
+def setup_section(readme: str) -> str:
+    _, _, after = readme.partition("## Get set up")
+    return after.split("\n## ")[0]
+
+
+def test_setup_installs_the_precommit_hook_only_when_selected(tmp_path: Path) -> None:
+    """A hook that is only mentioned under "Checks" never gets installed.
+
+    People follow the setup commands and stop there, so the install belongs in
+    the same block as `uv sync`.
+    """
+    with_hooks = render(tmp_path / "with", features=["pre-commit"])
+    without = render(tmp_path / "without", features=[])
+
+    with_setup = setup_section((with_hooks / "README.md").read_text())
+    assert "uv sync\nuv run pre-commit install\nuv run pytest\n" in with_setup
+    assert "pre-commit" not in setup_section((without / "README.md").read_text())
+
+
 def test_ci_workflow_is_valid_yaml_with_minimal_permissions(tmp_path: Path) -> None:
     project = render(tmp_path / "project", features=["github_actions"])
 

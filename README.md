@@ -114,6 +114,17 @@ That runs the example qubricks in `src/<your_package>/qubricks/`, which simulate
 small circuit and produce a resource estimate. They are there to be read and then
 replaced by your own.
 
+If you selected `pre-commit` (on by default) install its git hook
+so the checks run before each commit:
+
+```bash
+uv run pre-commit install
+```
+
+The checks include a 5 MB large-file guard, because a large data file is painful to
+remove once it is in history. Skip this if you turned the feature off. In a
+Codespace or Dev Container the hook is installed for you.
+
 ### 4. Push it to your own repository
 
 The project is yours. Put it anywhere, public or private.

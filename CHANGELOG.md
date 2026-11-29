@@ -7,6 +7,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+### Changed
+
+- With the `pre-commit` feature on, the generated README's setup steps now include
+  `uv run pre-commit install`, and so does step 3 of this README. It was only
+  mentioned under "Checks" and in the features table, so the hook usually never
+  got installed.
+
 ### Removed
 
 - The docs workflow no longer deploys to GitHub Pages, and `mkdocs.yml` no longer
