@@ -368,3 +368,7 @@ that `uv sync` writes. A plain `git stash` leaves those behind, so commit instea
 
 - [PsiQDK documentation](https://docs.construct.psiquantum.com/)
 - [CONTRIBUTING.md](CONTRIBUTING.md), if you want to change the template itself
+
+## Licence
+
+Copyright 2026 PsiQuantum, Corp. Released under the [Apache License 2.0](LICENSE).
