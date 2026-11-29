@@ -156,16 +156,22 @@ the others do not:
 | [obra/superpowers](https://github.com/obra/superpowers)               | Honesty about results: running the checks before claiming anything works (`verification-before-completion`), and weighing review feedback rather than accepting it blindly (`receiving-code-review`)               |
 | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Grounding in sources: checking an approach against official documentation instead of guessing an API (`source-driven-development`), and tidying working code without changing what it does (`code-simplification`) |
 
-The last two repositories also have their own versions of test-driven development,
-debugging and planning. We install only the skills listed above from them, so an
-agent never has two competing instructions for the same job.
+From mattpocock/skills we install only the everyday development loop: planning,
+design, building, debugging and review, plus the one-off setup that review relies on.
+Its project-management, writing and experimental skills are left out. The last two
+repositories also have their own versions of test-driven development, debugging and
+planning. We install only the skills listed above from them, so an agent never has
+two competing instructions for the same job.
 
 Install them from inside your project. This needs [Node.js](https://nodejs.org/) for
 `npx`:
 
 ```bash
 cd my-project
-npx skills add mattpocock/skills --skill '*'
+npx skills add mattpocock/skills --skill \
+  grilling grill-me grill-with-docs domain-modeling codebase-design \
+  improve-codebase-architecture prototype tdd implement diagnosing-bugs \
+  code-review setup-matt-pocock-skills
 npx skills add obra/superpowers --skill verification-before-completion receiving-code-review
 npx skills add addyosmani/agent-skills --skill source-driven-development code-simplification
 ```
