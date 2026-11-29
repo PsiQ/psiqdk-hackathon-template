@@ -135,11 +135,6 @@ uv run mkdocs serve
 `docs/results.md` is where your numbers and evidence go, `docs/progress.md` is the
 progress log, and `docs/reference.md` pulls the API reference out of your
 docstrings, so there is no second copy to keep in step.
-{% if 'github_actions' in features %}
-To publish it, go to **Settings → Pages** in your GitHub repository and set the
-source to **GitHub Actions**. The workflow then deploys on every push to `main`.
-Pull requests build the site but do not publish it.
-{%- endif %}
 {%- endif %}
 
 ## Working with PsiQDK

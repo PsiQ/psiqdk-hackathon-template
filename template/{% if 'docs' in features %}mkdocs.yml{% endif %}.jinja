@@ -3,7 +3,6 @@
 site_name: {{ project_name }}
 site_description: {{ description }}
 {%- if github_owner %}
-site_url: https://{{ github_owner }}.github.io/{{ project_slug }}/
 repo_url: https://github.com/{{ github_owner }}/{{ project_slug }}
 {%- endif %}
 
@@ -52,5 +51,5 @@ nav:
   - API reference: reference.md
 
 # Fail the build on a broken internal link or a docstring that cannot be
-# resolved, rather than publishing a site with holes in it.
+# resolved, rather than building a site with holes in it.
 strict: true
