@@ -155,7 +155,40 @@ Everything an agent should read before it writes code goes in one place: the
 
 `AGENTS.md` tells coding agents to read this folder before they plan anything, so it
 is the main lever you have on what an agent builds. `background/README.md` in your
-project goes into more detail, including what makes a proposal an agent can act on.
+project goes into more detail.
+
+We hope you arrive with a proposal already written. If you do not, or it is still
+rough, copy this template into `background/proposal/proposal.md` and fill it in
+before you start an agent session:
+
+```markdown
+# Proposal: <title>
+
+## The problem
+
+What question are you trying to answer?
+
+## The approach
+
+How do you plan to answer it, and why that way?
+
+## The building blocks
+
+What smaller pieces does the work break into?
+
+## What success looks like
+
+How will you know it worked?
+
+## The smallest interesting instance
+
+What is the smallest case that would still tell you something, small enough to check
+directly?
+```
+
+The last section is the one people most often leave out, and it decides whether you
+leave the hackathon with evidence or just with code. A page of Markdown that answers
+all five is worth more than a polished PDF that skips some.
 
 ### 6. Add engineering skills
 
