@@ -5,18 +5,27 @@ Notable changes to the template. Generated projects move between these versions 
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## Unreleased
+## 1.2.1 - 2026-11-30
 
 ### Changed
 
-- Step 6 of this README now explains where a project-local skill install puts its
-  files, and gives the command to commit them: the `skills-lock.json` file and
-  every agent's `skills/` folder, and nothing else.
 - Generated projects now cover filters as well as qubricks, for compilation
   research. `AGENTS.md` explains where compilation happens, links the filter
   pipeline, compilation pipeline and custom filter docs, asks for evidence that a
   transforming filter preserves behaviour, and asks for the filter pipeline behind
   every resource number. The README, the results page and the notebook follow suit.
+- The generated `background/README.md` now gives a Markdown proposal template to copy
+  into `proposal/proposal.md`, in place of the list of five things a proposal should
+  answer. Step 5 of this README includes the same template, for participants who
+  arrive without a written proposal.
+- Step 6 of this README now explains where a project-local skill install puts its
+  files, and gives the command to commit them: the `skills-lock.json` file and
+  every agent's `skills/` folder, and nothing else.
+
+### Removed
+
+- Step 6 of this README no longer advises skimming each skill's `SKILL.md` before
+  installing it.
 
 ## 1.2.0 - 2026-11-29
 
