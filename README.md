@@ -283,7 +283,7 @@ result, leaving any conflicts for you to resolve like a normal merge.
 | `description`    | a generic one-liner                                                                | One sentence on what the project investigates                                                        |
 | `use_github`     | yes                                                                                | Whether the project will live on GitHub. No gives a local project with nothing GitHub-specific       |
 | `github_owner`   | blank                                                                              | Builds repository and documentation URLs, which are left out while blank; only asked if `use_github` |
-| `python_version` | `3.12`                                                                             | Minimum Python version; PsiQDK supports 3.11 to 3.14                                                 |
+| `python_version` | `3.12`                                                                             | Minimum Python version; PsiQDK documents 3.11 to 3.13, and 3.14 also works                           |
 | `features`       | ruff, pre-commit, notebook, plus GitHub Actions and devcontainer with `use_github` | Optional extras; see below                                                                           |
 | `license`        | `none`                                                                             | Licence for your project; `none` writes no LICENSE file                                              |
 | `copyright_year` | `2026`                                                                             | Year on the copyright line; only asked if you pick a licence                                         |

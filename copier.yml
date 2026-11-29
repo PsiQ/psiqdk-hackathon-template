@@ -93,7 +93,7 @@ github_owner:
 python_version:
   type: str
   help: |
-    Minimum Python version. PsiQDK supports 3.11 to 3.14.
+    Minimum Python version. PsiQDK documents 3.11 to 3.13, and 3.14 also works.
   default: "3.12"
   choices:
     - "3.11"

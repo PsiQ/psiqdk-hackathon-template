@@ -14,8 +14,14 @@ permissions:
 
 jobs:
   latest-psiqdk:
-    name: Generated project against the newest PsiQDK
+    name: Generated project against the newest PsiQDK (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The default answer, and the newest choice, which every generated
+        # project's own CI also runs.
+        python-version: ["3.12", "3.14"]
     env:
       RUN_INTEGRATION: "1"
     steps:
@@ -24,7 +30,9 @@ jobs:
       # restored cache could hide a new release.
       - uses: astral-sh/setup-uv@v7
         with:
-          python-version: "3.12"
+          # Exported as UV_PYTHON, which overrides the generated project's
+          # .python-version, so the generated project runs on this Python too.
+          python-version: ${{ matrix.python-version }}
       - name: Set a git identity for Copier
         run: |
           git config --global user.name "github-actions[bot]"
