@@ -3,7 +3,7 @@
 # See README.md for the participant-facing walkthrough and CONTRIBUTING.md for
 # how to add a question.
 
-_min_copier_version: "9.0.0"
+_min_copier_version: "9.19.1"
 
 # Only `template/` is copied into a generated project, so the files in this
 # directory (README, CONTRIBUTING, tests, CI) stay with the template.
@@ -93,7 +93,7 @@ github_owner:
 python_version:
   type: str
   help: |
-    Minimum Python version. PsiQDK supports 3.11 to 3.14.
+    Minimum Python version. PsiQDK documents 3.11 to 3.13, and 3.14 also works.
   default: "3.12"
   choices:
     - "3.11"
@@ -165,6 +165,14 @@ agent_tools:
 psiqdk_min_version:
   type: str
   default: "2.5.0"
+  when: false
+
+# Not asked. The exact ruff that generated projects install and that their
+# pre-commit hook runs. Two ruff versions can format the same code differently,
+# and then the hook and `uv run ruff format` undo each other's work.
+ruff_version:
+  type: str
+  default: "0.14.4"
   when: false
 
 # Not asked. The folder agents are told to read before planning. Defined once so

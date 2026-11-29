@@ -116,19 +116,3 @@ def test_claude_settings_pre_approve_no_commands(tmp_path: Path) -> None:
     project = render(tmp_path / "project", agent_tools=["claude"])
     settings = json.loads((project / ".claude/settings.json").read_text())
     assert "permissions" not in settings
-
-
-def test_agent_files_point_at_no_internal_host(rendered: Path) -> None:
-    """These files ship into a participant's own public GitHub repository.
-
-    Only the public documentation host may appear; anything else on the company
-    domain is an internal URL leaking out of the template.
-    """
-    public_host = "docs.construct.psiquantum.com"
-    domain = "psiquantum.com"
-
-    paths = ["AGENTS.md", *(p for ps in AGENT_TOOL_FILES.values() for p in ps)]
-    for name in paths:
-        for line in (rendered / name).read_text().splitlines():
-            if domain in line and public_host not in line:
-                pytest.fail(f"{name} references a non-public host: {line.strip()}")

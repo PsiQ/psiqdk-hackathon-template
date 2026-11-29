@@ -88,6 +88,23 @@ def test_generated_code_passes_its_own_type_check(checked_project: Path) -> None
     uv("run", "pyright", cwd=checked_project)
 
 
+def test_precommit_passes_on_a_fresh_project(tmp_path: Path) -> None:
+    """The README's `uv run pre-commit run --all-files` passes before anyone edits a file.
+
+    A hook that fixes a file also fails the run, so this catches a template file
+    that some hook would rewrite. Every feature is on, and the licence is BSD-3-Clause,
+    whose published text ends its first line with a space.
+    """
+    project = render(
+        tmp_path / "project",
+        features=["ruff", "pre-commit", "pyright", "github_actions", "notebooks", "docs", "devcontainer"],
+        license="BSD-3-Clause",
+    )
+    subprocess.run(["git", "init"], cwd=project, check=True, capture_output=True)
+    subprocess.run(["git", "add", "-A"], cwd=project, check=True, capture_output=True)
+    uv("run", "pre-commit", "run", "--all-files", "--show-diff-on-failure", cwd=project)
+
+
 def test_docs_site_builds_strictly(checked_project: Path) -> None:
     """--strict means a broken link or an unresolvable docstring fails the build."""
     uv("run", "mkdocs", "build", "--strict", cwd=checked_project)

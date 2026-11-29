@@ -7,6 +7,7 @@ behaviour. These tests extract the commands from the Markdown and run them.
 
 from __future__ import annotations
 
+import os
 import re
 import shlex
 import subprocess
@@ -15,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from .conftest import TEMPLATE_ROOT
+from .conftest import TEMPLATE_ROOT, render
 
 DOCS = ["README.md", "CONTRIBUTING.md"]
 
@@ -150,3 +151,72 @@ def test_documented_command_without_a_git_identity_says_how_to_set_one(
     assert result.returncode != 0
     assert "git config --global user.name" in result.stderr
     assert not (tmp_path / "proj/pyproject.toml").exists()
+
+
+def commands_before_copier_update(text: str) -> list[list[str]]:
+    """For each `copier update` in one Markdown file, the lines its bash block runs first."""
+    runs = []
+    for block in BASH_BLOCK.findall(text):
+        lines = [line for line in block.replace("\\\n", " ").splitlines() if line.strip()]
+        for index, line in enumerate(lines):
+            if "copier update" in line.split("#")[0]:
+                runs.append(lines[:index])
+    return runs
+
+
+def git_env(tmp_path: Path) -> dict[str, str]:
+    """A fixed git identity, and none of this machine's git config, such as commit signing."""
+    empty_config = tmp_path / "gitconfig"
+    empty_config.touch()
+    return {
+        **os.environ,
+        "GIT_CONFIG_GLOBAL": str(empty_config),
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_AUTHOR_NAME": GIT_IDENTITY["user.name"],
+        "GIT_AUTHOR_EMAIL": GIT_IDENTITY["user.email"],
+        "GIT_COMMITTER_NAME": GIT_IDENTITY["user.name"],
+        "GIT_COMMITTER_EMAIL": GIT_IDENTITY["user.email"],
+    }
+
+
+def git(*args: str, cwd: Path, env: dict[str, str]) -> str:
+    return subprocess.run(
+        ["git", *args], cwd=cwd, env=env, capture_output=True, text=True, check=True
+    ).stdout
+
+
+def project_after_setup(path: Path, env: dict[str, str]) -> Path:
+    """A committed project with an edit in progress and the `uv.lock` that `uv sync` wrote."""
+    path.mkdir()
+    git("init", cwd=path, env=env)
+    (path / "README.md").write_text("first\n")
+    git("add", "-A", cwd=path, env=env)
+    git("commit", "-m", "chore: start", cwd=path, env=env)
+    (path / "README.md").write_text("edited\n")
+    (path / "uv.lock").write_text("version = 1\n")
+    return path
+
+
+@pytest.mark.parametrize("doc", ["README.md", "generated README.md"])
+def test_commands_before_copier_update_leave_a_clean_tree(doc: str, tmp_path: Path) -> None:
+    """Copier refuses to update while `git status` lists anything, untracked files included.
+
+    Every project has an untracked file straight after setup, because `uv sync`
+    writes `uv.lock` after the first commit. `git commit -a` and `git stash` both
+    leave it behind, so whatever a doc runs before `copier update` must stage it.
+    """
+    if doc == "generated README.md":
+        text = (render(tmp_path / "rendered") / "README.md").read_text()
+    else:
+        text = (TEMPLATE_ROOT / doc).read_text()
+    runs = commands_before_copier_update(text)
+    assert runs, f"{doc} documents no copier update"
+
+    env = git_env(tmp_path)
+    for number, before in enumerate(runs):
+        assert before, f"{doc} runs copier update without committing first"
+        project = project_after_setup(tmp_path / f"project-{number}", env)
+        for command in before:
+            subprocess.run(command, shell=True, cwd=project, env=env, capture_output=True, check=True)
+        left = git("status", "--porcelain", cwd=project, env=env)
+        assert left == "", f"{doc} leaves this for copier update to refuse:\n{left}"

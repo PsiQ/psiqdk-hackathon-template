@@ -51,7 +51,7 @@ included. Copier warns about this and the warning is filtered in `pyproject.toml
 
 ## Licence texts
 
-The four `LICENSE` templates are verbatim copies of the published texts, and
+The three `LICENSE` templates are verbatim copies of the published texts, and
 `tests/test_license_text.py` compares every rendered `LICENSE` against a vendored
 copy of its source byte for byte. Never hand-edit a licence: see
 [tests/reference_licenses/README.md](tests/reference_licenses/README.md) for where
@@ -86,7 +86,7 @@ see the `github_actions` option.
 | Workflow | When it runs | Jobs |
 | --- | --- | --- |
 | `.github/workflows/template-tests.yml` | Every push to `main` and every pull request | `render`, the whole suite; `integration`, which installs PsiQDK from PyPI into a generated project and re-downloads the licence texts |
-| `.github/workflows/template-nightly.yml` | On a schedule | `latest-psiqdk`, which means the newest PsiQDK broke the example or the generated tests. Fix the template before a participant hits it |
+| `.github/workflows/template-nightly.yml` | Every night at 03:00 UTC | `latest-psiqdk`, the integration suite against the newest PsiQDK, on the default Python and on the newest one offered. A failure means a PsiQDK release broke the example or the generated tests: fix the template before a participant hits it |
 
 Generated projects pin `psiqdk>=<floor>` with no upper bound, so `uv sync` already
 resolves to whatever is newest on PyPI. Running the integration suite nightly is what
@@ -96,10 +96,21 @@ participant's first hour.
 Either workflow can be run by hand from the **Actions** tab, which is how to check a
 nightly fix without waiting for the schedule.
 
+GitHub turns off scheduled workflows in a public repository after 60 days with no
+activity, so the nightly stops by itself once commits stop, and nothing fails to
+tell you. Before an event, check it is still on and re-enable it if not:
+
+```bash
+gh workflow list --all                    # the nightly should be "active"
+gh workflow enable template-nightly.yml
+```
+
 ## Releasing
 
 Generated projects track the template by tag, so cut a tag when a change is ready for
-participants:
+participants. First give the release a version: turn `## Unreleased` in `CHANGELOG.md`
+into `## <version> - <date>`, set the same version in `pyproject.toml`, and run
+`uv lock`. A test checks that the two versions agree. Then tag the commit:
 
 ```bash
 git tag -a v1.1.0 -m "..." && git push origin v1.1.0

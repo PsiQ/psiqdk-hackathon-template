@@ -92,6 +92,15 @@ def test_precommit_includes_ruff_only_when_ruff_is_selected(tmp_path: Path) -> N
     assert "ruff" not in (without / ".pre-commit-config.yaml").read_text()
 
 
+def test_precommit_runs_the_same_ruff_as_the_project(tmp_path: Path) -> None:
+    """Ruff versions disagree about formatting, so the hook and `uv run ruff` would fight."""
+    project = render(tmp_path / "project", features=["pre-commit", "ruff"])
+
+    config = yaml.safe_load((project / ".pre-commit-config.yaml").read_text())
+    rev = next(repo["rev"] for repo in config["repos"] if repo["repo"].endswith("/ruff-pre-commit"))
+    assert f"ruff=={rev.removeprefix('v')}" in dev_dependencies(project)
+
+
 def checks_section(readme: str) -> str:
     """The "Checks" section alone, so prose elsewhere cannot fool the test."""
     _, _, after = readme.partition("## Checks")
@@ -240,6 +249,25 @@ def test_devcontainer_setup_script_is_valid_bash(tmp_path: Path) -> None:
 
     project = render(tmp_path / "project", features=["devcontainer", "pre-commit"])
     subprocess.run([bash, "-n", str(project / ".devcontainer/setup.sh")], check=True)
+
+
+def test_setup_warns_that_wsl_on_arm_windows_cannot_install_psiqdk(tmp_path: Path) -> None:
+    """WSL on an Arm PC is arm64 Linux, which PsiQDK's simulator has no binary for.
+
+    Codespaces is the way out, so the README points there, but only when the
+    project has a codespace section to point at.
+    """
+    on_github = (render(tmp_path / "github", features=["devcontainer"]) / "README.md").read_text()
+    local = render(tmp_path / "local", use_github=False, features=["devcontainer"])
+
+    github_setup = " ".join(setup_section(on_github).split())
+    assert "not on an Arm Windows machine" in github_setup
+    assert "use a [codespace](#or-skip-local-setup-entirely)" in github_setup
+    assert "### Or skip local setup entirely" in on_github
+
+    local_setup = " ".join(setup_section((local / "README.md").read_text()).split())
+    assert "not on an Arm Windows machine" in local_setup
+    assert "codespace" not in local_setup.lower()
 
 
 def test_devcontainer_stays_on_the_free_codespaces_tier(tmp_path: Path) -> None:

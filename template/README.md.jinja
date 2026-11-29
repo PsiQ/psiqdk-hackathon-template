@@ -17,8 +17,13 @@ curl -LsSf https://astral.sh/uv/install.sh | sh   # macOS and Linux
 ```
 
 PsiQDK's simulator ships binaries for macOS and for x86_64 Linux, WSL 2 included,
-so `uv sync` fails anywhere else. On Windows, work inside WSL 2; on Apple Silicon,
-work natively rather than in a local Linux container, which is arm64.
+so `uv sync` fails anywhere else. On Windows, work inside WSL 2, but not on an Arm
+Windows machine, where WSL runs arm64 Linux. On Apple Silicon, work natively rather
+than in a local Linux container, which is arm64.
+{%- if 'devcontainer' in features and use_github %}
+On Arm Windows or arm64 Linux, use a [codespace](#or-skip-local-setup-entirely)
+instead.
+{%- endif %}
 
 Then install this project and check that it works:
 
@@ -220,7 +225,7 @@ Released under the {{ license }} licence. See [LICENSE](LICENSE).
 The template this came from keeps improving. To pull in later changes:
 
 ```bash
-git commit -am "wip"   # copier update needs a clean working tree
+git add -A && git commit -m "wip"   # copier update needs everything committed, new files too
 uvx copier update
 ```
 

@@ -5,6 +5,38 @@ Notable changes to the template. Generated projects move between these versions 
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased
+
+### Fixed
+
+- The command to run before `copier update`, in both READMEs, is now
+  `git add -A && git commit -m "wip"`. The old `git commit -am "wip"` left new files
+  behind, including the `uv.lock` that `uv sync` writes after the first commit, and
+  Copier refuses to update while any file is uncommitted.
+- `uv run pre-commit run --all-files` now passes on a freshly generated project. The
+  whitespace hook no longer strips the space that ends the first line of the
+  published BSD-3-Clause text, and codespell no longer flags the devcontainer spec's
+  URL.
+- The generated README now warns that WSL on an Arm Windows machine is arm64 Linux,
+  where PsiQDK cannot be installed, and points at a codespace when the project has
+  one.
+- This README now says the skills installer in step 6 needs Node.js 22.20 or later.
+
+### Changed
+
+- Generated projects pin ruff to the exact version their pre-commit hook runs,
+  `ruff==0.14.4`, so the hook and `uv run ruff format` can no longer disagree about
+  formatting.
+- The Python version question now says PsiQDK documents 3.11 to 3.13, and that 3.14
+  also works.
+- The template now needs Copier 9.19.1 or later, the version it is tested on.
+  `uvx copier` already fetches the newest.
+
+### Added
+
+- This README names the template's copyright holder. Generated projects are
+  unaffected.
+
 ## 1.1.0 - 2026-11-29
 
 ### Changed

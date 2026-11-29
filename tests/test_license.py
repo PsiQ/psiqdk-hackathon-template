@@ -12,6 +12,17 @@ from .conftest import render
 
 LICENSES = ["MIT", "Apache-2.0", "BSD-3-Clause"]
 
+# Who owns the template itself, as its README states.
+TEMPLATE_COPYRIGHT_HOLDER = "PsiQuantum, Corp."
+
+
+def test_template_copyright_holder_stays_out_of_projects(rendered_case: Path) -> None:
+    """A participant's project is theirs, so the template's copyright line stays behind."""
+    for path in rendered_case.rglob("*"):
+        if path.is_file():
+            text = path.read_text(encoding="utf-8", errors="ignore")
+            assert TEMPLATE_COPYRIGHT_HOLDER not in text, f"{path} names the template's owner"
+
 
 def test_default_writes_no_license(rendered: Path) -> None:
     """Silence is the safe default: participants opt in to sharing rights."""

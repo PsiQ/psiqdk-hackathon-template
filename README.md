@@ -175,8 +175,8 @@ repositories also have their own versions of test-driven development, debugging 
 planning. We install only the skills listed above from them, so an agent never has
 two competing instructions for the same job.
 
-Install them from inside your project. This needs [Node.js](https://nodejs.org/) for
-`npx`:
+Install them from inside your project. The installer runs with `npx` and needs
+[Node.js](https://nodejs.org/) 22.20 or later; `node --version` shows yours:
 
 ```bash
 cd my-project
@@ -264,7 +264,7 @@ floor. Your answers are recorded in `.copier-answers.yml`, so you can pull in la
 changes without starting over.
 
 ```bash
-git commit -am "wip"   # copier update needs a clean working tree
+git add -A && git commit -m "wip"   # copier update needs everything committed, new files too
 uvx copier update
 ```
 
@@ -283,7 +283,7 @@ result, leaving any conflicts for you to resolve like a normal merge.
 | `description`    | a generic one-liner                                                                | One sentence on what the project investigates                                                        |
 | `use_github`     | yes                                                                                | Whether the project will live on GitHub. No gives a local project with nothing GitHub-specific       |
 | `github_owner`   | blank                                                                              | Builds repository and documentation URLs, which are left out while blank; only asked if `use_github` |
-| `python_version` | `3.12`                                                                             | Minimum Python version; PsiQDK supports 3.11 to 3.14                                                 |
+| `python_version` | `3.12`                                                                             | Minimum Python version; PsiQDK documents 3.11 to 3.13, and 3.14 also works                           |
 | `features`       | ruff, pre-commit, notebook, plus GitHub Actions and devcontainer with `use_github` | Optional extras; see below                                                                           |
 | `license`        | `none`                                                                             | Licence for your project; `none` writes no LICENSE file                                              |
 | `copyright_year` | `2026`                                                                             | Year on the copyright line; only asked if you pick a licence                                         |
@@ -342,6 +342,7 @@ the project already exists, re-ask just that question and keep the rest of your
 answers:
 
 ```bash
+git add -A && git commit -m "wip"
 uvx copier update --skip-answered --ask license
 ```
 
@@ -356,8 +357,10 @@ is required"** — git has no name or email set, so the `--data` lines passed an
 answer. Nothing has been created yet. Run the `git config --global` command from the
 last line of the error, then run `uvx copier copy` again.
 
-**Copier refuses to update with "dirty" in the message** — `copier update` needs a
-clean working tree. Commit or stash your changes first.
+**Copier refuses to update with "dirty" in the message** — `copier update` needs
+everything committed, including files git is not tracking yet, such as the `uv.lock`
+that `uv sync` writes. A plain `git stash` leaves those behind, so commit instead with
+`git add -A && git commit -m "wip"` and update again.
 
 **Something else** — open an issue on this repository.
 
@@ -365,3 +368,7 @@ clean working tree. Commit or stash your changes first.
 
 - [PsiQDK documentation](https://docs.construct.psiquantum.com/)
 - [CONTRIBUTING.md](CONTRIBUTING.md), if you want to change the template itself
+
+## Licence
+
+Copyright 2026 PsiQuantum, Corp. Released under the [Apache License 2.0](LICENSE).
