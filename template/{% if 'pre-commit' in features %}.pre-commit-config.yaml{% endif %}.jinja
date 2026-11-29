@@ -6,6 +6,9 @@ repos:
     rev: v6.0.0
     hooks:
       - id: trailing-whitespace
+        # A licence stays exactly as published, and BSD-3-Clause's first line
+        # ends in a space.
+        exclude: ^LICENSE$
       - id: end-of-file-fixer
       - id: check-yaml
       - id: check-toml
@@ -36,6 +39,7 @@ repos:
     rev: v2.4.1
     hooks:
       - id: codespell
-        # Quantum computing is full of words a spell checker has not met.
-        args: [--ignore-words-list, "ket,bra,nd,iff,ans"]
+        # Quantum computing is full of words a spell checker has not met, and the
+        # devcontainer spec's URL spells "implementors" its own way.
+        args: [--ignore-words-list, "ket,bra,nd,iff,ans", --uri-ignore-words-list, implementors]
         exclude: ^{{ background_dir }}/
