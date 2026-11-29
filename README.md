@@ -14,7 +14,7 @@ template takes care of the project setup so the time goes on the research, and i
 sets the project up so the agent works the way a hackathon needs: from your
 proposal, backing its results with evidence, and leaving a record of what it did.
 
-**How to use it.** One `uvx copier copy` command asks a few questions and generates a
+**How it works.** One `uvx copier copy` command asks a few questions and generates a
 new project containing:
 
 - A Python package with PsiQDK as its only dependency, installed with `uv sync`.
@@ -117,13 +117,13 @@ replaced by your own.
 
 The project is yours. Put it anywhere, public or private.
 
+If using GitHub you can either create a repo using the web interface (initialised empty, i.e. without a README) and follow the instructions there, or if you have the [GitHub CLI](https://cli.github.com/), you can simply do:
+
 ```bash
 gh repo create my-project --private --source . --push
 ```
 
-Swap `--private` for `--public` to make it visible to everyone. Without the GitHub
-CLI, create an empty repository through the GitHub website and follow its "push an
-existing repository" instructions.
+(Swap `--private` for `--public` to make it visible to everyone.)
 
 If you answered no to the GitHub question, nothing in the project needs a remote and
 you can skip this step. To move to GitHub later, run `uvx copier update` and answer
@@ -156,16 +156,22 @@ the others do not:
 | [obra/superpowers](https://github.com/obra/superpowers)               | Honesty about results: running the checks before claiming anything works (`verification-before-completion`), and weighing review feedback rather than accepting it blindly (`receiving-code-review`)               |
 | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Grounding in sources: checking an approach against official documentation instead of guessing an API (`source-driven-development`), and tidying working code without changing what it does (`code-simplification`) |
 
-The last two repositories also have their own versions of test-driven development,
-debugging and planning. We install only the skills listed above from them, so an
-agent never has two competing instructions for the same job.
+From mattpocock/skills we install only the everyday development loop: planning,
+design, building, debugging and review, plus the one-off setup that review relies on.
+Its project-management, writing and experimental skills are left out. The last two
+repositories also have their own versions of test-driven development, debugging and
+planning. We install only the skills listed above from them, so an agent never has
+two competing instructions for the same job.
 
 Install them from inside your project. This needs [Node.js](https://nodejs.org/) for
 `npx`:
 
 ```bash
 cd my-project
-npx skills add mattpocock/skills --skill '*'
+npx skills add mattpocock/skills --skill \
+  grilling grill-me grill-with-docs domain-modeling codebase-design \
+  improve-codebase-architecture prototype tdd implement diagnosing-bugs \
+  code-review setup-matt-pocock-skills
 npx skills add obra/superpowers --skill verification-before-completion receiving-code-review
 npx skills add addyosmani/agent-skills --skill source-driven-development code-simplification
 ```
