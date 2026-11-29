@@ -251,6 +251,25 @@ def test_devcontainer_setup_script_is_valid_bash(tmp_path: Path) -> None:
     subprocess.run([bash, "-n", str(project / ".devcontainer/setup.sh")], check=True)
 
 
+def test_setup_warns_that_wsl_on_arm_windows_cannot_install_psiqdk(tmp_path: Path) -> None:
+    """WSL on an Arm PC is arm64 Linux, which PsiQDK's simulator has no binary for.
+
+    Codespaces is the way out, so the README points there, but only when the
+    project has a codespace section to point at.
+    """
+    on_github = (render(tmp_path / "github", features=["devcontainer"]) / "README.md").read_text()
+    local = render(tmp_path / "local", use_github=False, features=["devcontainer"])
+
+    github_setup = " ".join(setup_section(on_github).split())
+    assert "not on an Arm Windows machine" in github_setup
+    assert "use a [codespace](#or-skip-local-setup-entirely)" in github_setup
+    assert "### Or skip local setup entirely" in on_github
+
+    local_setup = " ".join(setup_section((local / "README.md").read_text()).split())
+    assert "not on an Arm Windows machine" in local_setup
+    assert "codespace" not in local_setup.lower()
+
+
 def test_devcontainer_stays_on_the_free_codespaces_tier(tmp_path: Path) -> None:
     """A bigger default machine quietly spends a participant's quota twice as fast."""
     project = render(tmp_path / "project", features=["devcontainer"])
