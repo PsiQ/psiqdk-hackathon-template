@@ -175,8 +175,8 @@ repositories also have their own versions of test-driven development, debugging 
 planning. We install only the skills listed above from them, so an agent never has
 two competing instructions for the same job.
 
-Install them from inside your project. This needs [Node.js](https://nodejs.org/) for
-`npx`:
+Install them from inside your project. The installer runs with `npx` and needs
+[Node.js](https://nodejs.org/) 22.20 or later; `node --version` shows yours:
 
 ```bash
 cd my-project
