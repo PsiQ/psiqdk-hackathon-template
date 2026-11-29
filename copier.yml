@@ -1,0 +1,175 @@
+# The PsiQDK Hackathon Template: the questions asked when a participant runs
+# `copier copy` on it.
+# See README.md for the participant-facing walkthrough and CONTRIBUTING.md for
+# how to add a question.
+
+_min_copier_version: "9.0.0"
+
+# Only `template/` is copied into a generated project, so the files in this
+# directory (README, CONTRIBUTING, tests, CI) stay with the template.
+_subdirectory: template
+
+_message_after_copy: |
+  Your project is ready in {{ _copier_conf.dst_path }}
+
+  Next:
+    cd {{ _copier_conf.dst_path }}
+    git init && git add -A && git commit -m "chore: start from psiqdk-hackathon-template"
+
+# No defaults for the author: a placeholder like "Your Name" would be accepted by
+# an Enter keypress and end up in pyproject.toml and the licence. The README's
+# git command fills both from git, and passes an empty string when git has
+# nothing set, so the messages say how to fix git as well as how to type the
+# answer. Asked first
+# because Copier checks `--data` answers in question order, and a missing git
+# identity should stop the run before any other question.
+author_name:
+  type: str
+  help: |
+    Your name, used in pyproject.toml and on the licence's copyright line.
+  validator: >-
+    {% if not author_name.strip() %}
+    Your name is required. Type it, or set it in git with: git config --global user.name "Your Name"
+    {% endif %}
+
+author_email:
+  type: str
+  help: |
+    Your email address, used in pyproject.toml.
+  validator: >-
+    {% if "@" not in author_email %}
+    An email address is required. Type it, or set it in git with: git config --global user.email "you@example.com"
+    {% endif %}
+
+project_name:
+  type: str
+  help: |
+    Project name, as a human would write it (e.g. "Magic State Cultivation Study").
+  validator: "{% if not project_name.strip() %}Project name cannot be empty{% endif %}"
+
+project_slug:
+  type: str
+  help: |
+    Directory and repository name. Lowercase letters, digits and hyphens.
+  default: "{{ project_name | lower | replace(' ', '-') | replace('_', '-') | regex_replace('[^a-z0-9-]', '') | regex_replace('-+', '-') | trim('-') }}"
+  validator: >-
+    {% if not project_slug | regex_search('^[a-z0-9][a-z0-9-]*[a-z0-9]$|^[a-z0-9]$') %}
+    Must be lowercase letters, digits and hyphens, and must start and end with a letter or digit
+    {% endif %}
+
+package_name:
+  type: str
+  help: |
+    Python package name, the thing you will `import`. Lowercase, underscores, no hyphens.
+  default: "{{ project_slug | replace('-', '_') }}"
+  validator: >-
+    {% if not package_name | regex_search('^[a-z_][a-z0-9_]*$') %}
+    Must be a valid Python identifier: lowercase letters, digits and underscores, not starting with a digit
+    {% endif %}
+
+description:
+  type: str
+  help: |
+    One sentence describing what this project investigates.
+  default: "A fault-tolerant quantum computing proof of concept built with PsiQDK."
+
+use_github:
+  type: bool
+  help: |
+    Will you be uploading this project to a private or public GitHub repository?
+    Answer no for a bare-bones local project: no GitHub questions, workflows,
+    templates or repository links. You can change your mind with `copier update`.
+  default: true
+
+github_owner:
+  type: str
+  help: |
+    The GitHub user or organisation this project will live under. Used to build
+    repository and documentation URLs. Leave blank if you do not know yet, and
+    the links are left out until you fill it in with `copier update`.
+  default: ""
+  when: "{{ use_github }}"
+
+python_version:
+  type: str
+  help: |
+    Minimum Python version. PsiQDK supports 3.11 to 3.14.
+  default: "3.12"
+  choices:
+    - "3.11"
+    - "3.12"
+    - "3.13"
+    - "3.14"
+
+features:
+  type: str
+  multiselect: true
+  help: |
+    Quality-of-life extras. Everything here is optional; leave them all off and
+    you still get a working project.
+  # The devcontainer is on by default for Codespaces, which needs GitHub.
+  default: >-
+    {{ ['ruff', 'pre-commit', 'notebooks']
+       + (['github_actions', 'devcontainer'] if use_github else []) }}
+  choices:
+    Lint and format with ruff: ruff
+    Run checks before each commit (pre-commit): pre-commit
+    Type-check with pyright: pyright
+    Run tests on GitHub (Actions CI):
+      value: github_actions
+      validator: "{% if not use_github %}needs a GitHub repository{% endif %}"
+    Example Jupyter notebook to explore in: notebooks
+    Documentation site (MkDocs Material): docs
+    One-click environment (devcontainer / Codespaces): devcontainer
+
+license:
+  type: str
+  help: |
+    Licence for your project. "none" writes no LICENSE file, which means nobody
+    else may reuse your work even if the repository is public. Pick a licence if
+    you want others to build on it; you can always add one later.
+  default: none
+  choices:
+    No licence (all rights reserved): none
+    MIT (permissive, shortest): MIT
+    Apache-2.0 (permissive, patent grant; same as PsiQDK): Apache-2.0
+    BSD-3-Clause (permissive, no-endorsement clause): BSD-3-Clause
+
+copyright_year:
+  type: str
+  help: Year for the copyright line.
+  default: "2026"
+  when: "{{ license != 'none' }}"
+
+agent_tools:
+  type: str
+  multiselect: true
+  help: |
+    Which coding agents to set up configuration for. AGENTS.md is always written
+    and holds the actual instructions; these just point each tool at it.
+  default:
+    - cursor
+    - claude
+    - codex
+    - copilot
+    - gemini
+  choices:
+    Cursor: cursor
+    Claude Code: claude
+    OpenAI Codex: codex
+    GitHub Copilot: copilot
+    Gemini CLI: gemini
+
+# Not asked. The PsiQDK floor that generated projects pin to, kept here as the
+# single place to bump it by hand. See CONTRIBUTING.md for the bump policy.
+psiqdk_min_version:
+  type: str
+  default: "2.5.0"
+  when: false
+
+# Not asked. The folder agents are told to read before planning. Defined once so
+# the directory itself, the README, AGENTS.md and .gitignore can never disagree.
+background_dir:
+  type: str
+  default: background
+  when: false

@@ -1,0 +1,100 @@
+[project]
+name = "{{ project_slug }}"
+version = "0.1.0"
+description = "{{ description }}"
+readme = "README.md"
+requires-python = ">={{ python_version }}"
+{%- if license != 'none' %}
+license = "{{ license }}"
+license-files = ["LICENSE"]
+{%- endif %}
+authors = [
+    { name = "{{ author_name }}", email = "{{ author_email }}" },
+]
+dependencies = [
+    "psiqdk>={{ psiqdk_min_version }}",
+]
+{%- if github_owner %}
+
+[project.urls]
+Repository = "https://github.com/{{ github_owner }}/{{ project_slug }}"
+{%- endif %}
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    # Imported directly by the example tests. PsiQDK pulls numpy in anyway, but
+    # a direct import deserves a direct dependency.
+    "numpy>=1.26",
+{%- if 'ruff' in features %}
+    "ruff>=0.14",
+{%- endif %}
+{%- if 'pre-commit' in features %}
+    "pre-commit>=4",
+{%- endif %}
+{%- if 'pyright' in features %}
+    "pyright>=1.1.390",
+{%- endif %}
+{%- if 'notebooks' in features %}
+    # ipykernel is what lets an editor, or Jupyter Lab, run the notebook against
+    # this project. Jupyter Lab itself is not a dependency: `uv run --with
+    # jupyterlab` adds it for the one command that needs it, which keeps 60-odd
+    # packages out of the lockfile of everyone who works in an editor.
+    "ipykernel>=6.29",
+    # Strips outputs before a notebook is committed, so git never sees rendered
+    # plots. Wired into pre-commit when that feature is on.
+    "nbstripout>=0.8",
+{%- endif %}
+{%- if 'docs' in features %}
+    "mkdocs-material>=9.5",
+    # Pulls the API reference straight out of your docstrings.
+    "mkdocstrings[python]>=0.27",
+{%- endif %}
+]
+
+[build-system]
+{%- if license != 'none' %}
+# 1.27 is where hatchling learned PEP 639 `license` / `license-files`.
+requires = ["hatchling>=1.27"]
+{%- else %}
+requires = ["hatchling"]
+{%- endif %}
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/{{ package_name }}"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+{% if 'ruff' in features %}
+[tool.ruff]
+line-length = 120
+target-version = "py{{ python_version | replace('.', '') }}"
+
+[tool.ruff.lint]
+# A deliberately small set: real mistakes and import hygiene, not style opinions.
+# Add rules as you find you want them; `ruff rule <CODE>` explains any of them.
+select = [
+    "E",    # pycodestyle errors
+    "F",    # pyflakes: undefined names, unused imports
+    "I",    # import sorting
+    "UP",   # pyupgrade: outdated syntax
+    "B",    # bugbear: likely bugs
+    "SIM",  # simplifiable code
+    "RUF",  # ruff's own checks
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests may shadow names and use assert freely.
+"tests/**" = ["B011"]
+{%- endif %}
+{%- if 'pyright' in features %}
+
+[tool.pyright]
+include = ["src", "tests"]
+# Basic rather than strict: strict mode reports every gap in the type information
+# of your dependencies, which is not yours to fix, and a wall of errors on day one
+# teaches people to ignore it.
+typeCheckingMode = "basic"
+reportMissingTypeStubs = false
+{%- endif %}

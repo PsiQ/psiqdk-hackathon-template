@@ -1,0 +1,32 @@
+# {{ project_name }}
+
+{{ description }}
+
+## What this is
+
+Write a paragraph here that someone outside the project can follow: the question
+you are asking, why it matters, and what a reader should take away. The
+[results](results.md) page is where the numbers go, the
+[progress log](progress.md) records how the work went, and the
+[API reference](reference.md) is generated from the docstrings in
+`src/{{ package_name }}/`.
+
+## Running it yourself
+
+```bash
+{% if github_owner -%}
+git clone https://github.com/{{ github_owner }}/{{ project_slug }}.git
+cd {{ project_slug }}
+{% endif -%}
+uv sync
+uv run pytest
+```
+{% if 'notebooks' in features %}
+Then open `notebooks/quickstart.ipynb` in Cursor, VS Code or PyCharm, or run
+`uv run --with jupyterlab jupyter lab notebooks/`.
+{% endif %}
+## Building these docs
+
+```bash
+uv run mkdocs serve
+```

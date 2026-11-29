@@ -1,0 +1,68 @@
+{% if use_github -%}
+// A ready-made environment for this project. Open it in GitHub Codespaces, or
+// locally in VS Code with the Dev Containers extension. Nothing here affects a
+{%- else -%}
+// A ready-made environment for this project. Open it in VS Code with the Dev
+// Containers extension and choose "Reopen in Container". Nothing here affects a
+{%- endif %}
+// normal `uv sync` on your own machine.
+//
+// Format reference: https://containers.dev/implementors/json_reference/
+{
+  "name": "{{ project_name }}",
+  "image": "mcr.microsoft.com/devcontainers/python:3-{{ python_version }}-bookworm",
+{%- if use_github %}
+
+  "features": {
+    // For `gh repo create` and `gh pr` from inside the container.
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+{%- endif %}
+
+  // uv is installed from its publisher's script rather than through a
+  // third-party devcontainer feature, so the supply chain is the same one the
+  // README already asks you to trust.
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+
+  // Two cores and 8 GB is the free Codespaces tier. It is enough for the
+  // 25-qubit ceiling on statevector simulation; resource estimation needs far
+  // less. Raise it here if you need a bigger machine, and watch your quota.
+  "hostRequirements": {
+    "cpus": 2,
+    "memory": "8gb",
+    "storage": "32gb"
+  },
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+{%- if 'notebooks' in features %}
+        "ms-toolsai.jupyter",
+{%- endif %}
+{%- if 'ruff' in features %}
+        "charliermarsh.ruff",
+{%- endif %}
+{%- if 'copilot' in agent_tools %}
+        "GitHub.copilot",
+        "GitHub.copilot-chat",
+{%- endif %}
+        "tamasfe.even-better-toml"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": ".venv/bin/python",
+        "python.testing.pytestEnabled": true
+{%- if 'ruff' in features %},
+        "[python]": {
+          "editor.defaultFormatter": "charliermarsh.ruff",
+          "editor.formatOnSave": true
+        }
+{%- endif %}
+      }
+    }
+  },
+
+  // Root in a container is not root on your machine, but matching the host user
+  // keeps file ownership sane on a local bind mount.
+  "remoteUser": "vscode"
+}

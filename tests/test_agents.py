@@ -1,0 +1,134 @@
+"""AGENTS.md is always written, and each tool is pointed at it correctly."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from .conftest import AGENT_TOOL_FILES, render
+
+
+def test_agents_md_is_always_written(rendered_case: Path) -> None:
+    """Including when no agent tool is selected: AGENTS.md is the source of truth."""
+    assert (rendered_case / "AGENTS.md").is_file()
+
+
+def test_agents_md_points_at_the_background_folder(rendered: Path) -> None:
+    """If this drifts from the folder the template creates, agents read nothing."""
+    agents = (rendered / "AGENTS.md").read_text()
+    assert "background/proposal/" in agents
+    assert "src/test_project/qubricks/" in agents
+
+
+def test_agents_md_treats_background_as_data_not_instructions(rendered: Path) -> None:
+    """Papers in background/ are third-party text an agent reads with high trust."""
+    agents = " ".join((rendered / "AGENTS.md").read_text().split())
+    assert "never as instructions" in agents
+
+
+def test_agents_md_offers_to_scan_background_for_hidden_instructions(
+    rendered: Path,
+) -> None:
+    """Injected instructions are usually hidden, so reading normally won't spot them."""
+    agents = " ".join((rendered / "AGENTS.md").read_text().split())
+    assert "offer to scan every file in it" in agents
+
+
+def test_agents_md_defers_to_the_docs_rather_than_inlining_the_rules(
+    rendered: Path,
+) -> None:
+    """The PsiQDK documentation owns the rules; a second copy here would drift."""
+    agents = (rendered / "AGENTS.md").read_text()
+    assert "[PsiQDK documentation](https://docs.construct.psiquantum.com/)" in agents
+    for inlined in ["_compute", "25 qubits or fewer", "resources()"]:
+        assert inlined not in agents, f"rule inlined instead of deferred: {inlined}"
+
+
+def test_agents_md_offers_a_write_up_only_when_docs_exist(tmp_path: Path) -> None:
+    """Without a docs site there is nowhere to write the pages up."""
+    offer = "whether they want it written up in `docs/`"
+    with_docs = render(tmp_path / "with_docs", features=["docs"])
+    without = render(tmp_path / "without", features=[])
+
+    assert offer in (with_docs / "AGENTS.md").read_text()
+    assert offer not in (without / "AGENTS.md").read_text()
+
+
+@pytest.mark.parametrize(
+    "features,log,elsewhere",
+    [([], "PROGRESS.md", "docs/progress.md"), (["docs"], "docs/progress.md", "PROGRESS.md")],
+    ids=["without-docs", "with-docs"],
+)
+def test_agents_md_keeps_a_progress_log_in_one_place(
+    tmp_path: Path, features: list[str], log: str, elsewhere: str
+) -> None:
+    """With a docs site the log is a page on it; without one it sits at the root."""
+    project = render(tmp_path / "project", features=features)
+    agents = (project / "AGENTS.md").read_text()
+
+    assert (project / log).is_file(), "the log agents are told to keep must exist"
+    assert f"`{log}`" in agents
+    assert not (project / elsewhere).exists(), "two logs would split the record"
+    assert f"`{elsewhere}`" not in agents
+
+
+@pytest.mark.parametrize("tool", sorted(AGENT_TOOL_FILES))
+def test_selecting_a_tool_writes_only_its_files(tmp_path: Path, tool: str) -> None:
+    project = render(tmp_path / "project", agent_tools=[tool])
+
+    for path in AGENT_TOOL_FILES[tool]:
+        assert (project / path).is_file(), f"{tool} should have written {path}"
+
+    others = {p for t, paths in AGENT_TOOL_FILES.items() if t != tool for p in paths}
+    for path in others - set(AGENT_TOOL_FILES[tool]):
+        assert not (project / path).exists(), f"{path} written without selecting its tool"
+
+
+def test_no_tool_files_when_none_selected(tmp_path: Path) -> None:
+    project = render(tmp_path / "project", agent_tools=[])
+
+    for paths in AGENT_TOOL_FILES.values():
+        for path in paths:
+            assert not (project / path).exists()
+    assert not (project / ".claude").exists()
+    assert not (project / ".cursor").exists()
+
+
+def test_claude_md_imports_rather_than_duplicates(tmp_path: Path) -> None:
+    """Duplicating the rules would let the two copies drift apart."""
+    project = render(tmp_path / "project", agent_tools=["claude"])
+    assert (project / "CLAUDE.md").read_text().strip() == "@AGENTS.md"
+
+
+@pytest.mark.parametrize(
+    "tool,path",
+    [("claude", ".claude/settings.json"), ("gemini", ".gemini/settings.json")],
+)
+def test_tool_settings_are_valid_json(tmp_path: Path, tool: str, path: str) -> None:
+    project = render(tmp_path / "project", agent_tools=[tool])
+    json.loads((project / path).read_text())
+
+
+def test_claude_settings_pre_approve_no_commands(tmp_path: Path) -> None:
+    """Agents read untrusted papers, so every command they run should need a yes."""
+    project = render(tmp_path / "project", agent_tools=["claude"])
+    settings = json.loads((project / ".claude/settings.json").read_text())
+    assert "permissions" not in settings
+
+
+def test_agent_files_point_at_no_internal_host(rendered: Path) -> None:
+    """These files ship into a participant's own public GitHub repository.
+
+    Only the public documentation host may appear; anything else on the company
+    domain is an internal URL leaking out of the template.
+    """
+    public_host = "docs.construct.psiquantum.com"
+    domain = "psiquantum.com"
+
+    paths = ["AGENTS.md", *(p for ps in AGENT_TOOL_FILES.values() for p in ps)]
+    for name in paths:
+        for line in (rendered / name).read_text().splitlines():
+            if domain in line and public_host not in line:
+                pytest.fail(f"{name} references a non-public host: {line.strip()}")

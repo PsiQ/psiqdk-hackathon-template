@@ -1,0 +1,56 @@
+# CI for the template itself: render it and check what comes out.
+# Generated projects get their own CI; see the github_actions option.
+name: Template tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # A new push to a branch cancels the run still going for the old commit.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Fast: renders the template and checks the output is well formed.
+  render:
+    name: Render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          python-version: "3.12"
+      # Copier reads the template through git, so it needs an identity to
+      # resolve the template version from.
+      - name: Set a git identity for Copier
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898283+github-actions[bot]@users.noreply.github.com"
+      - run: uv run pytest -v
+
+  # Slow: installs PsiQDK from PyPI into a generated project and runs its tests, and
+  # re-downloads the licence texts to check the vendored copies still match upstream.
+  # This is what catches PsiQDK changing an API the example depends on.
+  integration:
+    name: Generated project
+    runs-on: ubuntu-latest
+    env:
+      RUN_INTEGRATION: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          python-version: "3.12"
+      - name: Set a git identity for Copier
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898283+github-actions[bot]@users.noreply.github.com"
+      - run: uv run pytest tests/test_generated_project.py tests/test_license_text.py -v

@@ -1,0 +1,44 @@
+# Background
+
+Everything an agent should read before it writes code for {{ project_name }}.
+
+Coding agents are told, in `AGENTS.md`, to read this folder first and treat it as the
+source of truth for what this project is trying to do. The better this folder is, the
+less you will have to correct later.
+
+## What goes where
+
+| Folder | What belongs in it |
+| --- | --- |
+| `proposal/` | Your research proposal. Start here; this is the brief |
+| `papers/` | Reference papers the work builds on |
+| `notes/` | Your own notes, derivations, sketches, whiteboard photos |
+| `data/` | Small input data: molecule specifications, Hamiltonians, parameters |
+
+## Writing the proposal
+
+Put it in `proposal/`. Markdown is better than PDF, because an agent reads Markdown
+exactly as you wrote it, whereas text extracted from a PDF arrives with broken
+equations and scrambled column order. If all you have is a PDF, add it anyway and
+write a short Markdown summary beside it.
+
+A proposal an agent can act on usually answers five things:
+
+1. **The problem.** What quantity do you want, for what system?
+2. **The approach.** Which algorithm, and why that one?
+3. **The building blocks.** Which subroutines does it decompose into? Name them even
+   if roughly; these become your qubricks.
+4. **What success looks like.** A resource estimate? A correctness check against a
+   classical calculation? Be concrete.
+5. **The smallest interesting instance.** The one that fits in a statevector
+   simulation of 25 qubits or fewer, which is what makes correctness checkable at all.
+
+Point five is the one people leave out, and it is the one that most determines whether
+you leave the hackathon with evidence or just with code.
+
+## A note on size and secrets
+
+`data/` is for small inputs that belong in git. Anything large or generated should
+stay out; the `.gitignore` already excludes common heavy formats, and you can add
+more. If any of this material is confidential or unpublished, make sure your
+repository is private before you push.
