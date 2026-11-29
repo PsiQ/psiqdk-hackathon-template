@@ -1,0 +1,56 @@
+# Build locally with: uv run mkdocs serve
+# The site is generated from docs/ plus the docstrings in src/.
+site_name: {{ project_name }}
+site_description: {{ description }}
+{%- if github_owner %}
+site_url: https://{{ github_owner }}.github.io/{{ project_slug }}/
+repo_url: https://github.com/{{ github_owner }}/{{ project_slug }}
+{%- endif %}
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/weather-night
+        name: Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/weather-sunny
+        name: Light mode
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
+          options:
+            show_source: true
+            docstring_style: google
+
+markdown_extensions:
+  - admonition
+  - pymdownx.highlight
+  - pymdownx.superfences
+  # Maths in docstrings and pages.
+  - pymdownx.arithmatex:
+      generic: true
+
+extra_javascript:
+  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
+
+nav:
+  - Home: index.md
+  - Results: results.md
+  - Progress log: progress.md
+  - API reference: reference.md
+
+# Fail the build on a broken internal link or a docstring that cannot be
+# resolved, rather than publishing a site with holes in it.
+strict: true

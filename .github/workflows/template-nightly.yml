@@ -1,0 +1,34 @@
+# Generated projects pin `psiqdk>=<floor>` with no upper bound, so `uv sync`
+# already resolves to whatever is newest on PyPI. Running this nightly is what
+# turns "PsiQDK released a breaking change" into a failure here rather than in a
+# participant's first hour.
+name: Nightly
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  latest-psiqdk:
+    name: Generated project against the newest PsiQDK
+    runs-on: ubuntu-latest
+    env:
+      RUN_INTEGRATION: "1"
+    steps:
+      - uses: actions/checkout@v5
+      # No cache: the point of this job is to resolve and download afresh, and a
+      # restored cache could hide a new release.
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+      - name: Set a git identity for Copier
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898283+github-actions[bot]@users.noreply.github.com"
+      - name: Drop any cached PsiQDK wheel
+        run: uv cache clean psiqdk
+      - run: uv run pytest tests/test_generated_project.py -v

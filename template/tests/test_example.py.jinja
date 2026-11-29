@@ -1,0 +1,62 @@
+"""Tests for the example qubricks.
+
+Two kinds of evidence, which is the split most PsiQDK projects end up with:
+
+- Statevector simulation proves the circuit does the right thing, on an instance
+  small enough to simulate. Keep these at or below 25 qubits.
+- Resource estimation reports what it would cost at a useful size. Read every
+  number off ``resources()`` of a qubrick you actually ran; never multiply a
+  sub-cost by a repetition count by hand.
+"""
+
+import numpy as np
+import pytest
+from psiqdk.workbench import QPU, Qubits
+from psiqdk.workbench.qre import resource_estimator
+
+from {{ package_name }}.qubricks import MarkAllOnes, PhaseFlipAllOnes
+
+
+@pytest.mark.parametrize("index_value,expected_flag", [(0b111, 1), (0b011, 0), (0b000, 0)])
+def test_mark_all_ones_flips_only_on_all_ones(index_value: int, expected_flag: int) -> None:
+    qc = QPU(num_qubits=4)
+    index = Qubits(3, "index", qc)
+    flag = Qubits(1, "flag", qc)
+
+    index.write(index_value)
+    MarkAllOnes().compute(index, flag)
+
+    assert flag.read() == expected_flag
+
+
+def test_phase_flip_marks_exactly_the_all_ones_state() -> None:
+    """On a uniform superposition, only the all-ones amplitude changes sign."""
+    num_qubits = 3
+    qc = QPU(num_qubits=num_qubits + 2)
+    index = Qubits(num_qubits, "index", qc)
+
+    index.had((1 << num_qubits) - 1)
+    PhaseFlipAllOnes().compute(index)
+
+    amplitudes = index.pull_state()
+    uniform = 1 / np.sqrt(2**num_qubits)
+    expected = np.full(2**num_qubits, uniform)
+    expected[-1] = -uniform
+
+    np.testing.assert_allclose(amplitudes, expected, atol=1e-9)
+
+
+def test_resource_estimate_is_reported_and_grows_with_width() -> None:
+    """The cost of the oracle should scale with the number of controls."""
+
+    # No return annotation: resources() values are ExprOrNumber, because the same
+    # call serves the symbolic path, so claiming `int` here would be a lie.
+    def active_volume(num_qubits: int):
+        qc = QPU(num_qubits=num_qubits + 2)
+        index = Qubits(num_qubits, "index", qc)
+        PhaseFlipAllOnes().compute(index)
+        resources = resource_estimator(qc).resources()
+        assert resources["toffs"] > 0, "a multi-controlled X should cost Toffolis"
+        return resources["active_volume"]
+
+    assert active_volume(3) < active_volume(6)

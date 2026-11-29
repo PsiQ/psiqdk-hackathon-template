@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Runs once, when the container is first created.
+set -euo pipefail
+
+echo "Installing uv..."
+curl -LsSf https://astral.sh/uv/install.sh | sh
+export PATH="$HOME/.local/bin:$PATH"
+
+echo "Installing project dependencies..."
+uv sync
+{%- if 'pre-commit' in features %}
+uv run pre-commit install
+{%- endif %}
+
+echo
+echo "Ready. Try: uv run pytest"

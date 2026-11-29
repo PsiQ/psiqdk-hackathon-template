@@ -1,0 +1,226 @@
+{% set progress_log = 'docs/progress.md' if 'docs' in features else 'PROGRESS.md' -%}
+# {{ project_name }}
+
+{{ description }}
+
+By {{ author_name }}.
+
+Built with [PsiQDK](https://docs.construct.psiquantum.com/), PsiQuantum's development
+kit for fault-tolerant quantum applications.
+
+## Get set up
+
+You need [uv](https://docs.astral.sh/uv/). If you do not have it:
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh   # macOS and Linux
+```
+
+PsiQDK's simulator ships binaries for macOS and for x86_64 Linux, WSL 2 included,
+so `uv sync` fails anywhere else. On Windows, work inside WSL 2; on Apple Silicon,
+work natively rather than in a local Linux container, which is arm64.
+
+Then install this project and check that it works:
+
+```bash
+uv sync
+uv run pytest
+```
+
+`uv sync` creates a virtual environment and installs PsiQDK into it. You never need
+to activate anything; prefix commands with `uv run`.
+
+If the tests pass, your environment is good and you can start work.
+{% if 'devcontainer' in features and use_github %}
+### Or skip local setup entirely
+
+If your machine fights you, open the repository on GitHub, press **Code →
+Codespaces → Create codespace**, and wait. `.devcontainer/` describes a container
+with Python, uv and everything else already set up; the same files work locally in
+VS Code with the Dev Containers extension.
+{% elif 'devcontainer' in features %}
+### Or use the dev container
+
+If your machine fights you, `.devcontainer/` describes a container with Python, uv
+and everything else already set up. Open the project in VS Code with the Dev
+Containers extension and choose **Reopen in Container**.
+{% endif %}
+
+## Add your background materials
+
+Put your proposal, the papers it builds on and your own notes in
+`{{ background_dir }}/`. See [`{{ background_dir }}/README.md`]({{ background_dir }}/README.md)
+for what goes where.
+
+This matters more than it looks. `AGENTS.md` tells coding agents to read that folder
+before they plan anything, so it is the main lever you have on what an agent builds.
+A proposal that names the subroutines and states the smallest interesting instance
+will get you a far better first attempt than one that does not.
+
+## Start your first agent session
+
+Open the project in your coding agent and give it something like:
+
+> Read `AGENTS.md` and everything in `{{ background_dir }}/`. Summarise what this
+> project is trying to do in your own words, then propose a plan for a
+> proof of concept: which qubricks to build, in what order, and how we will know
+> each one is correct. Do not write code yet.
+
+Making it summarise first is worth the extra turn. If its summary of your proposal is
+wrong, you want to find out before it has written a thousand lines based on the
+misunderstanding.
+
+## Keeping track
+
+`AGENTS.md` tells agents to add an entry to `{{ progress_log }}` after each task:
+what they did, how they checked it, and what comes next. Read it to catch up after
+a break or to hand over to a teammate, and mine it for your demo at the end. Add
+your own entries too, so decisions made away from an agent are recorded.
+
+## Where things go
+
+| Path | What it holds |
+| --- | --- |
+| `{{ background_dir }}/` | Your proposal, papers and notes. Read first, by you and by agents |
+| `src/{{ package_name }}/` | Your package. Qubricks live in `qubricks/` |
+| `tests/` | Tests. `uv run pytest` |
+| `{{ progress_log }}` | The progress log, kept by agents and by you |
+{% if 'notebooks' in features -%}
+| `notebooks/` | Where you explore. Start with `quickstart.ipynb` |
+{% endif -%}
+{% if 'docs' in features -%}
+| `docs/` | The documentation site. `uv run mkdocs serve` |
+{% endif -%}
+| `AGENTS.md` | Instructions for coding agents |
+
+`src/{{ package_name }}/qubricks/example.py` contains two worked examples: a
+multi-controlled X and a Grover-style phase oracle built from it. They exist to show
+the conventions and to prove your install works. Read them, then replace them.
+{% if 'notebooks' in features %}
+## Exploring in a notebook
+
+`notebooks/quickstart.ipynb` tours the example qubricks: running one, checking it on
+a statevector, drawing the circuit and reading a resource estimate. Open the file in
+Cursor, VS Code or PyCharm, which run notebooks against this project's environment
+with no extra setup, or start Jupyter Lab:
+
+```bash
+uv run --with jupyterlab jupyter lab notebooks/
+```
+
+`--with` installs Jupyter Lab alongside this project just for that command, so it is
+not in your lockfile but still sees your package.
+
+Notebooks are committed, so they are part of the record. Their outputs are not,
+which keeps rendered plots out of git history where they cannot be removed without
+a rewrite.
+{% if 'pre-commit' in features -%}
+The nbstripout pre-commit hook clears them on the way into a commit, so this costs
+you nothing once you have run `uv run pre-commit install`.
+{%- else -%}
+Run `uv run nbstripout notebooks/*.ipynb` before you commit, or turn on the
+`pre-commit` feature with `uvx copier update` and the hook will do it for you.
+{%- endif %}
+
+A notebook cell that ran once is not evidence. Anything you want to stay true
+belongs in `tests/`.
+{% endif %}
+{%- if 'docs' in features %}
+## Documentation
+
+```bash
+uv run mkdocs serve
+```
+
+`docs/results.md` is where your numbers and evidence go, `docs/progress.md` is the
+progress log, and `docs/reference.md` pulls the API reference out of your
+docstrings, so there is no second copy to keep in step.
+{% if 'github_actions' in features %}
+To publish it, go to **Settings → Pages** in your GitHub repository and set the
+source to **GitHub Actions**. The workflow then deploys on every push to `main`.
+Pull requests build the site but do not publish it.
+{%- endif %}
+{%- endif %}
+
+## Working with PsiQDK
+
+The [PsiQDK documentation](https://docs.construct.psiquantum.com/) is the reference.
+These are the pages worth reading first.
+
+Getting going:
+
+- [Installing PsiQDK](https://docs.construct.psiquantum.com/psiqdk/installation.html)
+- [Workbench getting started](https://docs.construct.psiquantum.com/psiqdk-workbench/Getting-Started.html)
+- [Writing a simple program](https://docs.construct.psiquantum.com/psiqdk-workbench/howtos/Write-Simple-Program.html)
+- [End-to-end tutorials](https://docs.construct.psiquantum.com/e2e-tutorials/index.html), a whole project from circuit to resource estimate
+
+Building qubricks:
+
+- [Qubricks](https://docs.construct.psiquantum.com/psiqdk-workbench/new-tutorials/Qubricks.html)
+- [The QPU](https://docs.construct.psiquantum.com/psiqdk-workbench/new-tutorials/QPU-Object.html)
+- [Qubricks library](https://docs.construct.psiquantum.com/psiqdk-algorithms/qubricks.html), worth searching before you write a subroutine yourself
+
+Checking your work:
+
+- [Numeric resource estimates](https://docs.construct.psiquantum.com/psiqdk-workbench/howtos/Get-Numeric-Resource-Estimate.html)
+- [Statevector simulation](https://docs.construct.psiquantum.com/psiqdk-workbench/howtos/Run-Statevector-Simulation.html)
+- [Drawing a circuit](https://docs.construct.psiquantum.com/psiqdk-workbench/howtos/Draw-Circuit.html)
+- [Testing and debugging](https://docs.construct.psiquantum.com/psiqdk-workbench/new-tutorials/Testing-Debugging.html)
+- [Troubleshooting](https://docs.construct.psiquantum.com/psiqdk/troubleshooting.html)
+
+{% if features -%}
+## Checks
+{% if 'ruff' in features %}
+Lint and format with [ruff](https://docs.astral.sh/ruff/), configured in `pyproject.toml`:
+
+```bash
+uv run ruff check .        # lint
+uv run ruff format .       # format
+```
+{% endif %}
+{%- if 'pyright' in features %}
+Type-check with [pyright](https://microsoft.github.io/pyright/), in basic mode:
+
+```bash
+uv run pyright
+```
+{% endif %}
+{%- if 'pre-commit' in features %}
+Run the checks automatically before each commit. Install the git hook once:
+
+```bash
+uv run pre-commit install
+uv run pre-commit run --all-files   # or run them over everything, any time
+```
+
+The hooks include a 5 MB large-file guard. A large data file is painful to remove
+once it is in history, so it is worth catching at the commit.
+{% endif %}
+{% endif -%}
+{% if license == 'none' -%}
+## Licensing
+
+This project has no licence file, which in copyright law means **all rights
+reserved**: people can read a public repository, but nobody may copy, modify or
+build on your code without asking you first. That is the safe default for
+unpublished research, and it is reversible.
+
+If you want others to build on it, add a licence: run `uvx copier update` and pick
+one, or write a `LICENSE` file yourself.
+{%- else -%}
+## Licensing
+
+Released under the {{ license }} licence. See [LICENSE](LICENSE).
+{%- endif %}
+
+## Updating from the template
+
+The template this came from keeps improving. To pull in later changes:
+
+```bash
+git commit -am "wip"   # copier update needs a clean working tree
+uvx copier update
+```
+
+Your answers are remembered in `.copier-answers.yml`, so you are only asked about
+anything new.

@@ -1,0 +1,41 @@
+# Checks that run before each commit.
+# Install the git hook once with:  uv run pre-commit install
+# Run over everything at any time: uv run pre-commit run --all-files
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+      - id: check-merge-conflict
+      # Stops a large file entering history, where removing it needs a rewrite.
+      - id: check-added-large-files
+        args: [--maxkb=5000]
+{%- if 'ruff' in features %}
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.14.4
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format
+{%- endif %}
+{%- if 'notebooks' in features %}
+
+  # Clears outputs and execution counts from notebooks before they are
+  # committed, so a tracked .ipynb stays a readable diff of code and prose.
+  - repo: https://github.com/kynan/nbstripout
+    rev: 0.9.1
+    hooks:
+      - id: nbstripout
+{%- endif %}
+
+  - repo: https://github.com/codespell-project/codespell
+    rev: v2.4.1
+    hooks:
+      - id: codespell
+        # Quantum computing is full of words a spell checker has not met.
+        args: [--ignore-words-list, "ket,bra,nd,iff,ans"]
+        exclude: ^{{ background_dir }}/

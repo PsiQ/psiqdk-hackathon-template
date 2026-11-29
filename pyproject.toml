@@ -1,0 +1,22 @@
+[project]
+name = "psiqdk-hackathon-template"
+version = "1.0.0"
+description = "PsiQDK Hackathon Template: a Copier template for starting a PsiQDK hackathon project"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+
+[dependency-groups]
+dev = [
+    "copier>=9.19.1",
+    "pytest>=8",
+    "pyyaml>=6.0.3",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Tests render the working copy on purpose, so uncommitted template changes are
+# covered; Copier warns about exactly that.
+filterwarnings = [
+    "ignore::copier._vcs.DirtyLocalWarning",
+]
