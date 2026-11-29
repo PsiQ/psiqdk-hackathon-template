@@ -27,7 +27,7 @@ dev = [
     # a direct import deserves a direct dependency.
     "numpy>=1.26",
 {%- if 'ruff' in features %}
-    "ruff>=0.14",
+    "ruff=={{ ruff_version }}",
 {%- endif %}
 {%- if 'pre-commit' in features %}
     "pre-commit>=4",

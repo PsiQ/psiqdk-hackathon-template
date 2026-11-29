@@ -16,7 +16,7 @@ repos:
 {%- if 'ruff' in features %}
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.14.4
+    rev: v{{ ruff_version }}
     hooks:
       - id: ruff-check
         args: [--fix]

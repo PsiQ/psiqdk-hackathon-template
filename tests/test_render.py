@@ -34,7 +34,7 @@ PUBLIC_DEV_DEPENDENCIES = ["pytest>=8", "numpy>=1.26"]
 # answers, so they are allowed on top of the baseline rather than required;
 # tests/test_features.py pins each one to the feature that pulls it in.
 PUBLIC_FEATURE_DEV_DEPENDENCIES = [
-    "ruff>=0.14",
+    "ruff==0.14.4",
     "pre-commit>=4",
     "pyright>=1.1.390",
     "ipykernel>=6.29",

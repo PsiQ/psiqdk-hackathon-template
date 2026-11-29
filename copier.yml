@@ -167,6 +167,14 @@ psiqdk_min_version:
   default: "2.5.0"
   when: false
 
+# Not asked. The exact ruff that generated projects install and that their
+# pre-commit hook runs. Two ruff versions can format the same code differently,
+# and then the hook and `uv run ruff format` undo each other's work.
+ruff_version:
+  type: str
+  default: "0.14.4"
+  when: false
+
 # Not asked. The folder agents are told to read before planning. Defined once so
 # the directory itself, the README, AGENTS.md and .gitignore can never disagree.
 background_dir:

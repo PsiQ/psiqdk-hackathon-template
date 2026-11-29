@@ -92,6 +92,15 @@ def test_precommit_includes_ruff_only_when_ruff_is_selected(tmp_path: Path) -> N
     assert "ruff" not in (without / ".pre-commit-config.yaml").read_text()
 
 
+def test_precommit_runs_the_same_ruff_as_the_project(tmp_path: Path) -> None:
+    """Ruff versions disagree about formatting, so the hook and `uv run ruff` would fight."""
+    project = render(tmp_path / "project", features=["pre-commit", "ruff"])
+
+    config = yaml.safe_load((project / ".pre-commit-config.yaml").read_text())
+    rev = next(repo["rev"] for repo in config["repos"] if repo["repo"].endswith("/ruff-pre-commit"))
+    assert f"ruff=={rev.removeprefix('v')}" in dev_dependencies(project)
+
+
 def checks_section(readme: str) -> str:
     """The "Checks" section alone, so prose elsewhere cannot fool the test."""
     _, _, after = readme.partition("## Checks")
