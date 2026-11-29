@@ -14,7 +14,7 @@ template takes care of the project setup so the time goes on the research, and i
 sets the project up so the agent works the way a hackathon needs: from your
 proposal, backing its results with evidence, and leaving a record of what it did.
 
-**How to use it.** One `uvx copier copy` command asks a few questions and generates a
+**How it works.** One `uvx copier copy` command asks a few questions and generates a
 new project containing:
 
 - A Python package with PsiQDK as its only dependency, installed with `uv sync`.
@@ -117,13 +117,13 @@ replaced by your own.
 
 The project is yours. Put it anywhere, public or private.
 
+If using GitHub you can either create a repo using the web interface (initialised empty, i.e. without a README) and follow the instructions there, or if you have the [GitHub CLI](https://cli.github.com/), you can simply do:
+
 ```bash
 gh repo create my-project --private --source . --push
 ```
 
-Swap `--private` for `--public` to make it visible to everyone. Without the GitHub
-CLI, create an empty repository through the GitHub website and follow its "push an
-existing repository" instructions.
+(Swap `--private` for `--public` to make it visible to everyone.)
 
 If you answered no to the GitHub question, nothing in the project needs a remote and
 you can skip this step. To move to GitHub later, run `uvx copier update` and answer
