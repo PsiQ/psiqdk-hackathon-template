@@ -5,13 +5,14 @@ honest: a number with no method behind it is worse than no number.
 
 ## Resource estimates
 
-For each estimate, say which qubrick produced it and at what parameters. Numbers
-should be read off `resources()` for a qubrick that actually ran, not
-extrapolated by hand.
+For each estimate, say which qubrick produced it, which filters were in the QPU's
+pipeline, and at what parameters. Compilation filters change the counts, so the
+same qubrick through two pipelines gives two different rows. Numbers should be
+read off `resources()` for a qubrick that actually ran, not extrapolated by hand.
 
-| Qubrick | Parameters | Toffolis | Active volume | Qubit highwater |
-| --- | --- | --- | --- | --- |
-| `PhaseFlipAllOnes` | 3 controls | fill in | fill in | fill in |
+| Qubrick | Filters | Parameters | Toffolis | Active volume | Qubit highwater |
+| --- | --- | --- | --- | --- | --- |
+| `PhaseFlipAllOnes` | default | 3 controls | fill in | fill in | fill in |
 
 ## Correctness evidence
 

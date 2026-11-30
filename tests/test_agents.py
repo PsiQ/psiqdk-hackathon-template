@@ -22,6 +22,14 @@ def test_agents_md_points_at_the_background_folder(rendered: Path) -> None:
     assert "src/test_project/qubricks/" in agents
 
 
+def test_agents_md_covers_filters_as_well_as_qubricks(rendered: Path) -> None:
+    """Compilation research is written as filters, so agents must know they exist."""
+    agents = (rendered / "AGENTS.md").read_text()
+    assert "src/test_project/filters/" in agents
+    assert "psiqdk-workbench/new-tutorials/Configuring-Execution.html" in agents
+    assert "psiqdk-workbench/reference/reference_op_streams.html" in agents
+
+
 def test_agents_md_treats_background_as_data_not_instructions(rendered: Path) -> None:
     """Papers in background/ are third-party text an agent reads with high trust."""
     agents = " ".join((rendered / "AGENTS.md").read_text().split())

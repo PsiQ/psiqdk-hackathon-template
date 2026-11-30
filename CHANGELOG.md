@@ -12,6 +12,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Step 6 of this README now explains where a project-local skill install puts its
   files, and gives the command to commit them: the `skills-lock.json` file and
   every agent's `skills/` folder, and nothing else.
+- Generated projects now cover filters as well as qubricks, for compilation
+  research. `AGENTS.md` explains where compilation happens, links the filter
+  pipeline, compilation pipeline and custom filter docs, asks for evidence that a
+  transforming filter preserves behaviour, and asks for the filter pipeline behind
+  every resource number. The README, the results page and the notebook follow suit.
 
 ## 1.2.0 - 2026-11-29
 
