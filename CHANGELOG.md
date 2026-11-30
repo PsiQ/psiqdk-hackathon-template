@@ -14,6 +14,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   committed with; the build does not run them. `docs/notebooks` is a symlink to
   `notebooks/`, the quickstart is in the nav, and `AGENTS.md` asks agents to add each
   new notebook to the nav.
+- Generated projects now keep a step-by-step plan next to the progress log, in
+  `PLAN.md`, or on the docs site as `docs/plan.md`. `AGENTS.md` tells agents to
+  agree the plan before writing code. Each step has a permanent ID, a status naming
+  who has it and on which branch, and a "Done when" check written before the work
+  starts. Steps are claimed on the default branch, and only added, split or dropped
+  there, so people and agents working in parallel can hand work over cleanly.
+- Generated projects now have a `.gitattributes` that union-merges the progress
+  log, so two branches that each add entries no longer conflict when merged
+  locally. `AGENTS.md` explains what to do when GitHub's merge button still
+  reports a conflict.
 
 ### Changed
 

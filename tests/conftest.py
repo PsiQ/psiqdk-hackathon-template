@@ -68,6 +68,7 @@ FEATURE_FILES: dict[str, list[str]] = {
     "docs": [
         "mkdocs.yml",
         "docs/index.md",
+        "docs/plan.md",
         "docs/progress.md",
         "docs/results.md",
         "docs/reference.md",

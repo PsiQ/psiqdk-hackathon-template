@@ -343,7 +343,9 @@ def test_docs_site_builds_its_nav_from_the_pages_it_ships(tmp_path: Path, featur
     assert config["site_name"] == "Oracle Study"
     assert config["strict"] == "true", "a broken reference should fail the build"
 
-    for page in nav_pages(config["nav"]):
+    pages = nav_pages(config["nav"])
+    assert {"plan.md", "progress.md"} <= set(pages), "handing over needs both on the site"
+    for page in pages:
         assert (project / "docs" / page).is_file(), f"{page} is in the nav but not shipped"
 
 
