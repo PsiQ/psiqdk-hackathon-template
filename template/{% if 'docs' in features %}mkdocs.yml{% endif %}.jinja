@@ -32,6 +32,12 @@ plugins:
           options:
             show_source: true
             docstring_style: google
+{%- if 'notebooks' in features %}
+  # Notebooks render with the outputs they were committed with. The build never
+  # runs them, so it cannot overwrite files a notebook writes or rerun slow cells.
+  - mkdocs-jupyter:
+      execute: false
+{%- endif %}
 
 markdown_extensions:
   - admonition
@@ -48,6 +54,11 @@ nav:
   - Home: index.md
   - Results: results.md
   - Progress log: progress.md
+{%- if 'notebooks' in features %}
+  # docs/notebooks is a symlink to notebooks/, so these are the files in it.
+  - Notebooks:
+      - Quickstart: notebooks/quickstart.ipynb
+{%- endif %}
   - API reference: reference.md
 
 # Fail the build on a broken internal link or a docstring that cannot be

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 import json
+import os
 import tomllib
 from pathlib import Path
 
@@ -291,8 +292,8 @@ def test_notebook_renders_as_a_valid_notebook(tmp_path: Path) -> None:
     ast.parse(code), "a syntax error in a cell only shows up when someone runs it"
 
 
-def test_committed_notebook_carries_no_outputs(tmp_path: Path) -> None:
-    """Outputs in a tracked notebook are what nbstripout exists to prevent."""
+def test_shipped_notebook_carries_no_outputs(tmp_path: Path) -> None:
+    """Outputs in the template would come from the maintainer's machine, not the participant's."""
     project = render(tmp_path / "project", features=["notebooks"])
 
     notebook = json.loads((project / "notebooks/quickstart.ipynb").read_text())
@@ -310,30 +311,58 @@ def test_notebooks_are_tracked_but_their_diagrams_are_not(tmp_path: Path) -> Non
     assert "notebooks/*.svg" in ignored
 
 
-def test_precommit_strips_notebook_outputs_when_notebooks_are_on(tmp_path: Path) -> None:
-    with_notebooks = render(tmp_path / "with", features=["pre-commit", "notebooks"])
-    without = render(tmp_path / "without", features=["pre-commit"])
+def test_notebook_outputs_are_committed_not_stripped(tmp_path: Path) -> None:
+    """The docs site renders notebooks as committed, so stripping would blank the pages."""
+    project = render(tmp_path / "project", features=["pre-commit", "notebooks", "docs"])
 
-    def hook_ids(project: Path) -> set[str]:
-        config = yaml.safe_load((project / ".pre-commit-config.yaml").read_text())
-        return {h["id"] for repo in config["repos"] for h in repo["hooks"]}
-
-    assert "nbstripout" in hook_ids(with_notebooks)
-    assert "nbstripout" not in hook_ids(without)
+    config = yaml.safe_load((project / ".pre-commit-config.yaml").read_text())
+    assert "nbstripout" not in {h["id"] for repo in config["repos"] for h in repo["hooks"]}
+    assert not any(dep.startswith("nbstripout") for dep in dev_dependencies(project))
 
 
-def test_docs_site_builds_its_nav_from_the_pages_it_ships(tmp_path: Path) -> None:
-    project = render(tmp_path / "project", features=["docs"], project_name="Oracle Study")
-
+def mkdocs_config(project: Path) -> dict:
     # mkdocs.yml is not plain YAML to a strict parser: the Material theme uses
     # tags like !!python/name. BaseLoader keeps everything as strings.
-    config = yaml.load((project / "mkdocs.yml").read_text(), Loader=yaml.BaseLoader)
+    return yaml.load((project / "mkdocs.yml").read_text(), Loader=yaml.BaseLoader)
+
+
+def nav_pages(nav: list) -> list[str]:
+    """Every page in a nav, flattening sections."""
+    pages = []
+    for entry in nav:
+        for value in entry.values():
+            pages.extend(nav_pages(value) if isinstance(value, list) else [value])
+    return pages
+
+
+@pytest.mark.parametrize("features", [["docs"], ["docs", "notebooks"]], ids=["docs", "with-notebooks"])
+def test_docs_site_builds_its_nav_from_the_pages_it_ships(tmp_path: Path, features: list[str]) -> None:
+    project = render(tmp_path / "project", features=features, project_name="Oracle Study")
+
+    config = mkdocs_config(project)
     assert config["site_name"] == "Oracle Study"
     assert config["strict"] == "true", "a broken reference should fail the build"
 
-    pages = {page for entry in config["nav"] for page in entry.values()}
-    for page in pages:
+    for page in nav_pages(config["nav"]):
         assert (project / "docs" / page).is_file(), f"{page} is in the nav but not shipped"
+
+
+def test_notebooks_reach_the_docs_only_when_both_features_are_on(tmp_path: Path) -> None:
+    both = render(tmp_path / "both", features=["docs", "notebooks"])
+    docs_only = render(tmp_path / "docs_only", features=["docs"])
+    notebooks_only = render(tmp_path / "notebooks_only", features=["notebooks"])
+
+    link = both / "docs/notebooks"
+    assert link.is_symlink(), "a copy of notebooks/ would drift from the real one"
+    assert os.readlink(link) == "../notebooks"
+    assert "notebooks/quickstart.ipynb" in nav_pages(mkdocs_config(both)["nav"])
+    assert any(dep.startswith("mkdocs-jupyter") for dep in dev_dependencies(both))
+    assert ".cache/" in (both / ".gitignore").read_text().splitlines()
+
+    assert not (docs_only / "docs/notebooks").exists()
+    assert not (docs_only / "docs/notebooks").is_symlink()
+    for project in (docs_only, notebooks_only):
+        assert not any(dep.startswith("mkdocs-jupyter") for dep in dev_dependencies(project))
 
 
 def test_docs_reference_page_points_at_the_package(tmp_path: Path) -> None:
