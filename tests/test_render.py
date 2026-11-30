@@ -50,6 +50,17 @@ def test_renders_every_case(rendered_case: Path) -> None:
     assert (rendered_case / "README.md").is_file()
 
 
+def test_each_render_is_a_private_copy(tmp_path: Path) -> None:
+    """Renders are cached, so one test's edits must never reach another's project."""
+    first = render(tmp_path / "first")
+    (first / "README.md").write_text("edited\n")
+    (first / "pyproject.toml").unlink()
+
+    second = render(tmp_path / "second")
+    assert (second / "README.md").read_text() != "edited\n"
+    assert (second / "pyproject.toml").is_file()
+
+
 def test_package_shell_is_laid_out(tmp_path: Path) -> None:
     project = render(tmp_path / "project", project_name="Fermi Hubbard GSEE")
     package = project / "src" / "fermi_hubbard_gsee"

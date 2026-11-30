@@ -6,6 +6,9 @@ uncommitted changes rather than the last commit.
 
 from __future__ import annotations
 
+import json
+import shutil
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -93,19 +96,32 @@ REQUIRED_ANSWERS: dict[str, str] = {
 }
 
 
+# A render costs over a second, nearly all of it in the git subprocesses Copier
+# spawns, and the suite asks for the same answers many times over. So each set of
+# answers is rendered once per test process and copied out to every caller, who
+# can then modify their copy freely.
+_RENDER_CACHE = tempfile.TemporaryDirectory(prefix="template-renders-")
+_RENDERED: dict[str, Path] = {}
+
+
 def render(dst: Path, **answers) -> Path:
     """Render the template into `dst` with `answers`, taking defaults for the rest."""
     data = {**REQUIRED_ANSWERS, **answers}
-    run_copy(
-        str(TEMPLATE_ROOT),
-        str(dst),
-        data=data,
-        # Without this Copier renders the newest tag and ignores the working copy.
-        vcs_ref="HEAD",
-        defaults=True,
-        quiet=True,
-        unsafe=False,
-    )
+    key = json.dumps(data, sort_keys=True)
+    if key not in _RENDERED:
+        cached = Path(tempfile.mkdtemp(dir=_RENDER_CACHE.name)) / "project"
+        run_copy(
+            str(TEMPLATE_ROOT),
+            str(cached),
+            data=data,
+            # Without this Copier renders the newest tag and ignores the working copy.
+            vcs_ref="HEAD",
+            defaults=True,
+            quiet=True,
+            unsafe=False,
+        )
+        _RENDERED[key] = cached
+    shutil.copytree(_RENDERED[key], dst, symlinks=True, dirs_exist_ok=True)
     return dst
 
 
