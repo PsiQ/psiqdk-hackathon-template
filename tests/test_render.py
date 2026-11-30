@@ -115,7 +115,7 @@ def test_background_folder_is_laid_out(rendered_case: Path) -> None:
     """Agents are pointed at these folders by name, so they must all exist."""
     background = rendered_case / "background"
     assert (background / "README.md").is_file()
-    for subfolder in ("proposal", "papers", "notes", "data"):
+    for subfolder in ("proposal", "papers", "notes", "data", "code"):
         assert (background / subfolder).is_dir(), f"missing {subfolder}/"
         assert (background / subfolder / ".gitkeep").is_file(), (
             f"{subfolder}/ needs a placeholder, or git will not track it"
@@ -124,7 +124,7 @@ def test_background_folder_is_laid_out(rendered_case: Path) -> None:
 
 def test_background_readme_documents_every_subfolder(rendered: Path) -> None:
     readme = (rendered / "background" / "README.md").read_text()
-    for subfolder in ("proposal/", "papers/", "notes/", "data/"):
+    for subfolder in ("proposal/", "papers/", "notes/", "data/", "code/"):
         assert subfolder in readme
 
 

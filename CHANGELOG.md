@@ -5,6 +5,18 @@ Notable changes to the template. Generated projects move between these versions 
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased
+
+### Added
+
+- Generated projects now have a `background/code/` folder for code a team already
+  has, such as Qiskit circuits or classical scripts. `AGENTS.md` tells agents to read
+  it to learn what the project computes and to check results against it, but to
+  rebuild the work in PsiQDK rather than import it, and to ask before running it or
+  adding its dependencies. Ruff and the pre-commit whitespace hooks skip the folder,
+  so the code stays as the team wrote it, and the README's security-review prompt
+  now covers it.
+
 ## 1.3.0 - 2026-11-30
 
 ### Added

@@ -22,6 +22,14 @@ def test_agents_md_points_at_the_background_folder(rendered: Path) -> None:
     assert "src/test_project/qubricks/" in agents
 
 
+def test_agents_md_treats_existing_code_as_reference(rendered: Path) -> None:
+    """Code in another SDK is a spec to rebuild in PsiQDK, not something to import or run."""
+    agents = " ".join((rendered / "AGENTS.md").read_text().split())
+    assert "`background/code/`" in agents
+    assert "rebuild that as PsiQDK qubricks rather than importing it" in agents
+    assert "or run it, without asking" in agents
+
+
 def test_agents_md_covers_filters_as_well_as_qubricks(rendered: Path) -> None:
     """Compilation research is written as filters, so agents must know they exist."""
     agents = (rendered / "AGENTS.md").read_text()
