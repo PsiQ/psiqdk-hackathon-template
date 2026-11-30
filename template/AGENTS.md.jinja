@@ -1,5 +1,6 @@
 {% set progress_log = 'docs/progress.md' if 'docs' in features else 'PROGRESS.md' -%}
 {% set plan = 'docs/plan.md' if 'docs' in features else 'PLAN.md' -%}
+{% set lint_tools = (['ruff'] if 'ruff' in features else []) + (['pyright'] if 'pyright' in features else []) -%}
 # AGENTS.md
 
 Instructions for coding agents working in {{ project_name }}, a PsiQDK hackathon
@@ -36,8 +37,16 @@ reader, and report what you find before relying on those files.
 ## Commands
 
 ```bash
-uv sync            # create the environment and install dependencies
-uv run pytest      # run the tests
+uv sync                  # create the environment and install dependencies
+uv run pytest            # the default suite, which skips tests marked slow
+uv run pytest -m slow    # only the slow tests
+uv run pytest -m ""      # every test, slow ones included
+{%- if 'ruff' in features %}
+uv run ruff check --fix . && uv run ruff format .   # lint and format, fixing what ruff can
+{%- endif %}
+{%- if 'pyright' in features %}
+uv run pyright           # type-check
+{%- endif %}
 {%- if 'docs' in features %}
 uv run mkdocs build --strict   # build the docs; fails on a broken reference
 {%- endif %}
@@ -45,6 +54,71 @@ uv run mkdocs build --strict   # build the docs; fails on a broken reference
 
 Use `uv run <cmd>` for everything. Do not activate the virtual environment, call
 `pip`, or invoke `python` directly.
+
+## Keep the loop tight
+
+A check you run after every change costs its time again on every change, and over
+a hackathon that adds up to hours. Keep the loop tight: run the narrowest check
+that covers what you changed, and the broader ones only at these points.
+
+- **While iterating:** the tests for the code you touched, such as
+  `uv run pytest tests/test_example.py` or `uv run pytest -k <name>`. After a
+  failure, `uv run pytest --lf` reruns only what failed.
+- **Before each commit:** the default suite{% if lint_tools %}, then {{ lint_tools | join(' and ') }}{% endif %}.
+{%- if 'ruff' in features %}
+  Let ruff fix what it can, and fix by hand only what it still reports.
+{%- endif %}
+{%- if 'pre-commit' in features %}
+  If the pre-commit hook rewrites a file, the commit stops: stage the rewritten
+  files and commit again.
+{%- endif %}
+- **Before reporting a result that rests on a slow test:** that test, by name or
+  with `-m slow`.
+{%- if 'docs' in features %}
+- **After changing `docs/`, `mkdocs.yml` or a docstring:** the strict docs build.
+{%- endif %}
+{%- if 'github_actions' in features %}
+
+CI runs every check, slow tests included, on each push. Start the next task while
+it runs, and come back if it fails.
+{%- endif %}
+
+### Expensive runs
+
+Statevector simulations and resource estimates are where the time goes, whether
+they run in a test, a script or a notebook. A statevector doubles in cost with
+every qubit, a resource estimate grows with the number of instructions the program
+emits and the filters they pass through, and a parameter sweep multiplies either.
+
+- Build and debug at the smallest instance that exercises the behaviour. Grow it
+  only once the small one works, and only as far as the result needs.
+- Run a large instance only when a result rests on it: a number for the write-up,
+  the demo, or a plan step's **Done when** check.
+- Before a run that could take more than a few minutes, time it at two or three
+  smaller sizes to see how its runtime grows. Tell the person you are working with
+  how long you expect it to take and why the result needs it, and wait for their
+  go-ahead. This predicts how long a run takes, never what it reports: every
+  resource number still comes from a run.
+- Start a sweep with a few widely spaced points, and add points only where the
+  result changes.
+- Run each expensive configuration once. Record its parameters and results in
+  `{{ progress_log }}` so nobody reruns it for the same number, and while it runs,
+  work on something else.
+{%- if 'notebooks' in features %}
+- Keep notebook instances small: a notebook is rerun top to bottom before every
+  commit, so a long run belongs in a slow test or a script instead.
+{%- endif %}
+
+### Slow tests
+
+The default suite has to stay quick enough to run before every commit: under 30
+seconds in total.
+
+- Each test run ends by listing any test that took 2 seconds or more. Shrink a
+  listed test if a smaller instance proves the same thing; otherwise mark it
+  `@pytest.mark.slow`.
+- Every qubrick and filter keeps at least one test in the default suite: a small
+  instance there, and the large instance or the sweep in a slow test.
 
 ## Layout
 

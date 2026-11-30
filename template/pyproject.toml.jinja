@@ -67,6 +67,15 @@ packages = ["src/{{ package_name }}"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# The default run skips tests marked slow, so it stays quick enough to run before
+# every commit: `-m slow` runs only those, and `-m ""` runs everything, as CI does.
+# --strict-markers turns a misspelt mark into an error, rather than a slow test
+# that quietly joins the default run. The durations report lists every test that
+# took 2 s or more: the ones to shrink or mark slow.
+addopts = ["--strict-markers", "-m", "not slow", "--durations=5", "--durations-min=2"]
+markers = [
+    "slow: too slow to run before every commit; skipped unless selected with -m",
+]
 {% if 'ruff' in features %}
 [tool.ruff]
 line-length = 120
