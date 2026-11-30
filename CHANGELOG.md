@@ -16,6 +16,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   adding its dependencies. Ruff and the pre-commit whitespace hooks skip the folder,
   so the code stays as the team wrote it, and the README's security-review prompt
   now covers it.
+- `AGENTS.md` now tells agents to do each plan step on a branch of its own, never
+  to commit code straight to the default branch, and to ask before merging.
+
+### Changed
+
+- The README now explains how to open a terminal and pick a folder before the first
+  command, and that `my-project` stands for your own folder name.
+- The README now walks Windows users through installing WSL 2, and gives Arm
+  Windows and arm64 Linux users a complete Codespaces route, including installing
+  uv in PowerShell. Step 4 now covers signing in with `gh auth login` and naming
+  the repository after `project_slug`, so the project's GitHub links work.
+- The `project_slug` question is now just the repository name, since the folder is
+  named on the command line, and the GitHub question is one sentence.
 
 ## 1.3.0 - 2026-11-30
 
