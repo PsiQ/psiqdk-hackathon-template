@@ -14,6 +14,21 @@ less you will have to correct later.
 | `papers/` | Reference papers the work builds on |
 | `notes/` | Your own notes, derivations, sketches, whiteboard photos |
 | `data/` | Small input data: molecule specifications, Hamiltonians, parameters |
+| `code/` | Code you already have: Qiskit, Cirq or Q# circuits, scripts, notebooks |
+
+## Bringing existing code
+
+If the work already exists in some form, in another quantum SDK or as classical
+scripts, put a copy in `code/`. It tells an agent exactly what you computed, which
+prose often leaves out, and its outputs give the PsiQDK version something to be
+checked against. Include a short `code/README.md` saying what each piece does,
+how you ran it, and any results you trust.
+
+Agents treat this code as a reference, not as part of the project: they rebuild what
+it does as PsiQDK qubricks rather than importing it, and they do not install its
+dependencies or run it without asking you. Copy the files in rather than cloning a
+repository here; a nested `.git` folder keeps the files out of this project's git.
+Lint, format and type checks skip this folder, so your code stays as you wrote it.
 
 ## Writing the proposal
 

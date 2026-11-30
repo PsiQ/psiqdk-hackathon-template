@@ -105,6 +105,22 @@ def test_precommit_passes_on_a_fresh_project(tmp_path: Path) -> None:
     uv("run", "pre-commit", "run", "--all-files", "--show-diff-on-failure", cwd=project)
 
 
+def test_checks_leave_existing_code_in_background_alone(tmp_path: Path) -> None:
+    """Code a team brings is reference material: no hook or lint may rewrite or fail on it."""
+    project = render(tmp_path / "project", features=["ruff", "pre-commit", "pyright"])
+    existing = project / "background" / "code" / "circuit.py"
+    messy = "import os, sys   \nfrom qiskit import QuantumCircuit\nqc=QuantumCircuit( 2 )\nqc.h(0)"
+    existing.write_text(messy)
+    subprocess.run(["git", "init"], cwd=project, check=True, capture_output=True)
+    subprocess.run(["git", "add", "-A"], cwd=project, check=True, capture_output=True)
+
+    uv("run", "pre-commit", "run", "--all-files", "--show-diff-on-failure", cwd=project)
+    uv("run", "ruff", "check", ".", cwd=project)
+    uv("run", "ruff", "format", "--check", ".", cwd=project)
+    uv("run", "pyright", cwd=project)
+    assert existing.read_text() == messy
+
+
 def test_docs_site_builds_strictly(checked_project: Path) -> None:
     """--strict means a broken link or an unresolvable docstring fails the build."""
     uv("run", "mkdocs", "build", "--strict", cwd=checked_project)

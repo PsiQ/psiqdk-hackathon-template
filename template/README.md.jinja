@@ -61,8 +61,8 @@ Containers extension and choose **Reopen in Container**.
 
 ## Add your background materials
 
-Put your proposal, the papers it builds on and your own notes in
-`{{ background_dir }}/`. See [`{{ background_dir }}/README.md`]({{ background_dir }}/README.md)
+Put your proposal, the papers it builds on, your own notes and any code you already
+have, such as Qiskit circuits or scripts, in `{{ background_dir }}/`. See [`{{ background_dir }}/README.md`]({{ background_dir }}/README.md)
 for what goes where.
 
 This matters more than it looks. `AGENTS.md` tells coding agents to read that folder
@@ -75,7 +75,8 @@ will get you a far better first attempt than one that does not.
 Open the project in your coding agent and give it something like:
 
 > Read `AGENTS.md` and everything in `{{ background_dir }}/`. Summarise what this
-> project is trying to do in your own words, then propose a plan for a
+> project is trying to do in your own words, and what any code in
+> `{{ background_dir }}/code/` computes. Then propose a plan for a
 > proof of concept: which qubricks or filters to build, in what order, and how we will know
 > each one is correct. Do not write code yet. Once we agree, write the plan to
 > `{{ plan }}`.
@@ -109,7 +110,7 @@ what is left. To take over, read both files, then claim the next step.
 
 | Path | What it holds |
 | --- | --- |
-| `{{ background_dir }}/` | Your proposal, papers and notes. Read first, by you and by agents |
+| `{{ background_dir }}/` | Your proposal, papers, notes and existing code. Read first, by you and by agents |
 | `src/{{ package_name }}/` | Your package. Qubricks live in `qubricks/`, custom filters in `filters/` |
 | `tests/` | Tests. `uv run pytest` skips the ones marked slow; `uv run pytest -m ""` runs them all |
 | `{{ plan }}` | The plan: goal, demo and steps, with who has each one |

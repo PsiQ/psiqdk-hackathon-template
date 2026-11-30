@@ -80,6 +80,10 @@ markers = [
 [tool.ruff]
 line-length = 120
 target-version = "py{{ python_version | replace('.', '') }}"
+# Code the team brought with them is reference material, kept as they wrote it.
+# force-exclude makes the pre-commit hook, which names files, respect this too.
+extend-exclude = ["{{ background_dir }}/code"]
+force-exclude = true
 
 [tool.ruff.lint]
 # A deliberately small set: real mistakes and import hygiene, not style opinions.
