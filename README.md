@@ -32,8 +32,9 @@ new project containing:
   site, linting, CI and a one-click Codespaces environment.
 
 The result is a plain Python repository that belongs to you, not a fork, so you can
-push it wherever you like. Copier records your answers, so `uvx copier update` pulls
-in fixes made to the template during the event.
+push it wherever you like. Copier records your answers, so `uvx copier update`
+[pulls in fixes](#pulling-in-template-improvements) made to the template during the
+event.
 
 ## Getting started
 
@@ -438,20 +439,202 @@ The agent should come back with questions before it writes anything. Answering
 them is the quickest way to make sure it builds what your proposal describes. From
 there, work through the plan one step at a time. The plan shows where things stand
 and who is working on what, and the progress log shows how you got there.
+[What happens next](#what-happens-next) covers the rest of the event and beyond, and
+[How to use AI agents well](#how-to-use-ai-agents-well) covers working with the agent.
 
-## Pulling in template improvements
+## What happens next
 
-This template keeps changing: better agent instructions, better defaults, a newer PsiQDK
-floor. Your answers are recorded in `.copier-answers.yml`, so you can pull in later
-changes without starting over.
+Once step 7 is under way, the plan and the progress log in your project drive the
+work. This section covers working through the event, what to do with the project
+afterwards, and how to pull in changes to the template.
+
+### During the hackathon
+
+**Work one step at a time.** Claim a step in the plan, build it until its **Done
+when** check passes, commit, and add an entry to the progress log. The agent does
+most of this for you, following `AGENTS.md`, and the "Keeping track" section of your
+project's README explains it for the people on the team. The plan and the log hold
+everything a new session needs, so starting a fresh chat for each step costs little.
+
+**Work in parallel on branches.** Each step is claimed on the default branch, so
+nobody else picks it up, and then built on a branch of its own, such as
+`s3-phase-oracle`. The agent asks before merging a step's branch back. The progress
+log is set up to keep both sides when two branches each add entries, so a local
+merge never conflicts on it. GitHub's merge button ignores that setting: if a pull
+request shows a conflict only in the log, merge the default branch into it locally
+and push.
+
+**When you are stuck.** For PsiQDK questions, start with the
+[PsiQDK documentation](https://docs.construct.psiquantum.com/); the "Working with
+PsiQDK" section of your project's README lists the pages worth reading first. For
+problems with the setup, see [Troubleshooting](#troubleshooting). Otherwise, ask an
+organiser.
+
+**Getting ready to demo.** Your plan says what you agreed to demo, so start there,
+and leave time for these:
+
+- Gather the evidence from the progress log, and from `docs/results.md` if you
+  turned on the `docs` feature. Every number should name the qubrick, filters and
+  parameters behind it.
+- Run every test, slow ones included, with `uv run pytest -m ""` before you quote a
+  result.
+- Restart each notebook's kernel and run it top to bottom, so its committed outputs
+  match its code.
+- Bring the plan's step statuses up to date, and make sure the last log entry says
+  what is left.
+
+### After the hackathon
+
+**The project is yours.** It is a plain Python repository with no tie to the
+template, so you can keep working on it the same way, alone or with your team.
+
+**Before making it public**, check two things:
+
+- **Its licence.** By default your project has none, which means all rights
+  reserved; see [A note on the licence default](#a-note-on-the-licence-default). To
+  choose one, commit everything and run
+  `uvx copier update --skip-answered --ask license`.
+- **What is in `background/`.** Papers you downloaded may not be yours to
+  redistribute, your proposal may be unpublished, and code in `background/code/`
+  may belong to someone else. Deleting a file removes it from later commits but not
+  from the history, which anyone can browse once the repository is public. If
+  anything was ever committed that should not be public, publish a fresh repository
+  without it rather than making this one public.
+
+**Sharing your results.** The plan, the progress log and, with the `docs` feature,
+`docs/results.md` are the record of what you did. The docs feature builds a site
+from them, but the template does not publish it anywhere; that is up to you.
+
+**Keeping PsiQDK current.** Your project accepts any PsiQDK release from the one it
+was generated with onwards, but `uv.lock` pins the exact one installed. To move to
+the newest release and check nothing broke:
+
+```bash
+uv lock --upgrade-package psiqdk
+uv sync
+uv run pytest -m ""
+```
+
+Then commit the updated `uv.lock`.
+
+**Template updates** keep working after the event, and nothing changes unless you
+run one; see [Pulling in template improvements](#pulling-in-template-improvements).
+
+**Feedback.** If something in the template got in your way, or worked well, open an
+issue on this repository.
+
+### Pulling in template improvements
+
+This template keeps changing: better agent instructions, better defaults, a newer
+PsiQDK floor. Each release is listed in [CHANGELOG.md](CHANGELOG.md). Your answers
+are recorded in `.copier-answers.yml`, so you can pull in later changes without
+starting over:
 
 ```bash
 git add -A && git commit -m "wip"   # copier update needs everything committed, new files too
 uvx copier update
 ```
 
-Copier re-asks the questions with your previous answers as defaults and merges the
-result, leaving any conflicts for you to resolve like a normal merge.
+`copier update` moves your project to the newest release of the template. Copier
+re-asks the questions with your previous answers as defaults; add `--skip-answered`
+to be asked only the new ones. It then merges the template's changes into your
+project. Your own edits to files the template made, such as `AGENTS.md` or
+`pyproject.toml`, are kept where they do not clash with its changes. Where they do,
+Copier leaves conflict markers for you to resolve like a normal merge. Afterwards,
+run `uv sync` and `uv run pytest`, then commit.
+
+To change one of your earlier answers, such as turning a feature on, add `--ask`
+with the question's name; "Answered a question wrong" under
+[Troubleshooting](#troubleshooting) shows how.
+
+**During the event**, update between steps rather than in the middle of one. Have
+one person run the update on a branch of its own and merge it like any other change.
+Everyone else then merges the default branch into their step branches, so the
+conflicts only get resolved once.
+
+## How to use AI agents well
+
+`AGENTS.md` sets how the agent works in your project: from the proposal, a step at a
+time, with evidence and a record. These practices are about the other half: how you
+work with it. Several have a matching skill from
+[step 6](#6-add-engineering-skills), named in brackets.
+
+### Before it writes code
+
+- **Put context in files, not chat.** Anything the agent should know belongs in
+  `background/`, so every new chat and every teammate's agent starts from it. When
+  your understanding changes, update the proposal or your notes rather than
+  explaining it again in each chat.
+- **Plan before code.** Agree each step and its **Done when** check before any code
+  exists, and let the agent question you: "grill me on this plan". A
+  misunderstanding is cheapest to fix before anything is built on it.
+- **Keep chats short.** Use one chat per plan step. Agents get worse as a long chat
+  fills up their context, and the plan and log make a fresh start cheap.
+
+### While it works
+
+- **Make it use the PsiQDK docs.** An agent's habits come from other quantum SDKs,
+  and they do not transfer. Ask it to check an API against the PsiQDK documentation
+  rather than guess (`source-driven-development`), and to search the qubricks
+  library before writing a subroutine itself.
+- **Agree to long runs only when they matter.** Before a simulation or resource
+  estimate that could take more than a few minutes, the agent times it at smaller
+  sizes and asks. Say yes when a result rests on it, such as a number for the demo;
+  otherwise, stay small.
+- **Get decisions into the log.** Anything decided only in chat is lost when the
+  chat ends. Ask the agent to record it in the progress log, or in the plan if it
+  changes a step.
+
+### Checking its work
+
+- **Ask for evidence, not assurance.** "It works" is not a result. Ask which check
+  it ran, on what instance size, and what the check does not cover
+  (`verification-before-completion`).
+- **Read the tests.** An agent can make a failing test pass by weakening the test.
+  Before you trust a result, make sure the test behind it checks what you mean.
+- **Watch the parts that matter most.** Routine work, such as setting up files and
+  plumbing, can run with a light touch. Follow closely wherever your result rests:
+  the core qubrick or filter, the **Done when** checks, and the resource numbers you
+  will present. Read what the agent does as it does it, and step in as soon as
+  something looks off.
+- **Ask it to explain.** If you do not follow something, ask for a better
+  explanation, as many times as you need. Have it draw the circuit, plot a result,
+  sketch the filter pipeline as a diagram, work a small example through by hand, or
+  explain at your level. If you could not explain a result to a teammate, you are
+  not ready to demo it.
+
+### When it goes wrong
+
+- **Stop it early.** Interrupt and redirect as soon as it heads the wrong way. Each
+  change built on a wrong assumption makes the next one harder to undo.
+- **Reproduce before fixing.** When a bug comes up, have the agent reproduce it
+  before it proposes a fix (`diagnosing-bugs`).
+- **Start over cleanly.** After two or three failed attempts, go back to the step
+  branch's last good commit and start a fresh chat with what you learned. Committing
+  after each task is what makes this cheap.
+
+### Working in parallel and staying safe
+
+- **One agent per step.** Two agents editing the same files on the same branch
+  overwrite each other's work. Give each its own step and branch.
+- **A worktree per agent.** To run several agents on one machine, give each its own
+  git worktree: a separate folder with its own branch checked out, sharing one
+  repository. For example, from your project folder, after claiming step S3:
+
+  ```bash
+  git worktree add ../my-project-s3 -b s3-phase-oracle
+  cd ../my-project-s3 && uv sync
+  ```
+
+  Each worktree has its own environment, which is why it needs `uv sync`. Some
+  coding agents can create worktrees for you. Merge the branch back as usual, then
+  remove the folder with `git worktree remove ../my-project-s3`.
+- **Approve only commands you understand.** Be wary of letting an agent run
+  commands without asking, especially ones that install software, change settings
+  or reach the network.
+- **Check new material too.** When you add papers or code to `background/`, or
+  install more skills, run the security check from
+  [step 7](#7-start-the-hackathon) again.
 
 ## Options reference
 
