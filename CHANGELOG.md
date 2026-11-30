@@ -46,6 +46,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   installs nbstripout or adds its pre-commit hook, and `AGENTS.md`, the README and
   the quickstart ask for a notebook to be rerun from a fresh kernel before it is
   committed.
+- Progress log entries in generated projects now carry a timestamp with a timezone
+  offset, taken from `date` rather than the agent's guess, and a subtitle naming the
+  person and the agent (tool and model) who did the work and the commit it
+  describes. `AGENTS.md` now has agents commit the work after each task, then
+  commit the log entry separately, since an entry cannot name the commit that
+  contains it. A plan step's change of status goes in the work commit. The
+  generated README describes all of this.
 
 ## 1.2.1 - 2026-11-30
 

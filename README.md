@@ -25,8 +25,8 @@ new project containing:
   to read before they plan anything.
 - An `AGENTS.md` that tells coding agents how to work in the project: read the
   proposal first, agree a step-by-step plan before writing code, back every result
-  with evidence, follow the PsiQDK documentation, and add to a progress log after
-  each task, so the team can follow along and hand work over cleanly. Small
+  with evidence, follow the PsiQDK documentation, and commit and add to a progress
+  log after each task, so the team can follow along and hand work over cleanly. Small
   pointer files send Cursor, Claude Code, GitHub Copilot and the Gemini CLI to it.
 - Optional extras chosen when you generate: an example notebook, a documentation
   site, linting, CI and a one-click Codespaces environment.
