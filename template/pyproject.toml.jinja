@@ -41,14 +41,15 @@ dev = [
     # jupyterlab` adds it for the one command that needs it, which keeps 60-odd
     # packages out of the lockfile of everyone who works in an editor.
     "ipykernel>=6.29",
-    # Strips outputs before a notebook is committed, so git never sees rendered
-    # plots. Wired into pre-commit when that feature is on.
-    "nbstripout>=0.8",
 {%- endif %}
 {%- if 'docs' in features %}
     "mkdocs-material>=9.5",
     # Pulls the API reference straight out of your docstrings.
     "mkdocstrings[python]>=0.27",
+{%- endif %}
+{%- if 'docs' in features and 'notebooks' in features %}
+    # Renders the notebooks in notebooks/ as pages of the docs site.
+    "mkdocs-jupyter>=0.25",
 {%- endif %}
 ]
 

@@ -25,15 +25,6 @@ repos:
         args: [--fix]
       - id: ruff-format
 {%- endif %}
-{%- if 'notebooks' in features %}
-
-  # Clears outputs and execution counts from notebooks before they are
-  # committed, so a tracked .ipynb stays a readable diff of code and prose.
-  - repo: https://github.com/kynan/nbstripout
-    rev: 0.9.1
-    hooks:
-      - id: nbstripout
-{%- endif %}
 
   - repo: https://github.com/codespell-project/codespell
     rev: v2.4.1

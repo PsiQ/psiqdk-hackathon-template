@@ -9,6 +9,10 @@ _min_copier_version: "9.19.1"
 # directory (README, CONTRIBUTING, tests, CI) stay with the template.
 _subdirectory: template
 
+# Copy symlinks as symlinks. Following them instead would turn docs/notebooks,
+# which points at notebooks/, into a second copy of every notebook.
+_preserve_symlinks: true
+
 _message_after_copy: |
   Your project is ready in {{ _copier_conf.dst_path }}
 

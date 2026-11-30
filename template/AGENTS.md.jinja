@@ -60,9 +60,10 @@ Use `uv run <cmd>` for everything. Do not activate the virtual environment, call
 {% endif %}
 {%- if 'notebooks' in features %}
 **Notebooks are tracked `.ipynb` files.** Edit them with a notebook-aware tool
-rather than rewriting the JSON by hand, and never commit outputs: nbstripout clears
-them, so a diff that adds `"outputs"` content means the hook did not run. A result
-that only exists in a notebook cell is not evidence. Anything that must stay true
+rather than rewriting the JSON by hand. They are committed with their outputs, so
+before committing one, restart its kernel and run it top to bottom: outputs from
+cells run out of order, or from code that has since changed, describe nothing. A
+result that only exists in a notebook cell is not evidence. Anything that must stay true
 belongs in `tests/`, which is also where a long-running experiment should end up so
 it can be rerun without a human clicking through cells.
 {%- endif %}
@@ -72,6 +73,15 @@ it can be rerun without a human clicking through cells.
 `src/{{ package_name }}/` through mkdocstrings, so improve the docstring rather than
 writing a second description in the docs. Record findings in `docs/results.md`,
 naming the qubrick, filter pipeline and parameters behind every number.
+{%- if 'notebooks' in features %}
+
+**Every notebook is a docs page.** When you add a notebook to `notebooks/`, add it
+to the `Notebooks` section of `nav` in `mkdocs.yml` as `notebooks/<name>.ipynb`, and
+remove the entry when you delete or rename the notebook. `docs/notebooks` is a
+symlink to `notebooks/`, so there is nothing to copy; the nav entry is what puts the
+notebook on the site. The build does not run notebooks, so the page shows the
+outputs as they were committed.
+{%- endif %}
 
 **Offer a write-up when work is done.** After finishing a piece of work, ask the
 person you are working with whether they want it written up in `docs/`, and write

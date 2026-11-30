@@ -123,16 +123,10 @@ uv run --with jupyterlab jupyter lab notebooks/
 `--with` installs Jupyter Lab alongside this project just for that command, so it is
 not in your lockfile but still sees your package.
 
-Notebooks are committed, so they are part of the record. Their outputs are not,
-which keeps rendered plots out of git history where they cannot be removed without
-a rewrite.
-{% if 'pre-commit' in features -%}
-The nbstripout pre-commit hook clears them on the way into a commit, so this costs
-you nothing once you have run `uv run pre-commit install`.
-{%- else -%}
-Run `uv run nbstripout notebooks/*.ipynb` before you commit, or turn on the
-`pre-commit` feature with `uvx copier update` and the hook will do it for you.
-{%- endif %}
+Notebooks are committed with their outputs, so they are part of the record. Restart
+the kernel and run a notebook top to bottom before you commit it, so its outputs
+match its code.
+{%- if 'docs' in features %} The docs site shows each notebook as committed.{% endif %}
 
 A notebook cell that ran once is not evidence. Anything you want to stay true
 belongs in `tests/`.

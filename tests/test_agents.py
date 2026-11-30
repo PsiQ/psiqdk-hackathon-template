@@ -65,6 +65,22 @@ def test_agents_md_offers_a_write_up_only_when_docs_exist(tmp_path: Path) -> Non
 
 
 @pytest.mark.parametrize(
+    "features,expected",
+    [(["docs", "notebooks"], True), (["docs"], False), (["notebooks"], False)],
+    ids=["both", "docs-only", "notebooks-only"],
+)
+def test_agents_md_asks_for_notebooks_in_the_docs_nav_only_with_both(
+    tmp_path: Path, features: list[str], expected: bool
+) -> None:
+    """The instruction names a nav section and a symlink that exist only with both features."""
+    project = render(tmp_path / "project", features=features)
+    agents = (project / "AGENTS.md").read_text()
+
+    assert ("**Every notebook is a docs page.**" in agents) is expected
+    assert ("`docs/notebooks` is a\nsymlink" in agents) is expected
+
+
+@pytest.mark.parametrize(
     "features,log,elsewhere",
     [([], "PROGRESS.md", "docs/progress.md"), (["docs"], "docs/progress.md", "PROGRESS.md")],
     ids=["without-docs", "with-docs"],

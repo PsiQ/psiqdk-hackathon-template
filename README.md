@@ -348,7 +348,7 @@ marked _GitHub only_ cannot be selected if you answered no to `use_github`.
 | `pre-commit`      | on                          | Checks before each commit, including a large-file guard. `uv run pre-commit install`                                                                                       |
 | `pyright`         | off                         | Type checking in basic mode. `uv run pyright`                                                                                                                              |
 | `github_actions`  | on                          | _GitHub only._ Runs your tests and checks on every push and pull request                                                                                                   |
-| `notebooks`       | on                          | `notebooks/quickstart.ipynb`, with ipykernel and nbstripout to keep outputs out of git                                                                                     |
+| `notebooks`       | on                          | `notebooks/quickstart.ipynb`, with ipykernel. With `docs` on, notebooks are also pages of the site                                                                         |
 | `docs`            | off                         | An MkDocs Material site in `docs/`, with the API reference built from your docstrings. The progress log moves from `PROGRESS.md` to a page on the site, `docs/progress.md` |
 | `devcontainer`    | on with GitHub, off without | A ready-made environment for GitHub Codespaces or VS Code Dev Containers                                                                                                   |
 

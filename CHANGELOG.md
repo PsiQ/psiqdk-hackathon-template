@@ -5,6 +5,23 @@ Notable changes to the template. Generated projects move between these versions 
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased
+
+### Added
+
+- With both the `docs` and `notebooks` features on, the notebooks in `notebooks/` are
+  now pages of the docs site. mkdocs-jupyter renders them with the outputs they were
+  committed with; the build does not run them. `docs/notebooks` is a symlink to
+  `notebooks/`, the quickstart is in the nav, and `AGENTS.md` asks agents to add each
+  new notebook to the nav.
+
+### Changed
+
+- Notebooks are now committed with their outputs. The `notebooks` feature no longer
+  installs nbstripout or adds its pre-commit hook, and `AGENTS.md`, the README and
+  the quickstart ask for a notebook to be rerun from a fresh kernel before it is
+  committed.
+
 ## 1.2.1 - 2026-11-30
 
 ### Changed

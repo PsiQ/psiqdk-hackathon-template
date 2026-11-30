@@ -38,3 +38,8 @@ notebooks/*.svg
 # The built documentation site. CI builds it from docs/ on every push.
 site/
 {%- endif %}
+{%- if 'docs' in features and 'notebooks' in features %}
+
+# mkdocs-jupyter's cache of rendered notebooks.
+.cache/
+{%- endif %}

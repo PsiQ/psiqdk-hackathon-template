@@ -38,9 +38,9 @@ PUBLIC_FEATURE_DEV_DEPENDENCIES = [
     "pre-commit>=4",
     "pyright>=1.1.390",
     "ipykernel>=6.29",
-    "nbstripout>=0.8",
     "mkdocs-material>=9.5",
     "mkdocstrings[python]>=0.27",
+    "mkdocs-jupyter>=0.25",
 ]
 
 
