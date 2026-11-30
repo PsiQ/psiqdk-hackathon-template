@@ -87,8 +87,7 @@ github_owner:
   type: str
   help: |
     The GitHub user or organisation this project will live under. Used to build
-    repository and documentation URLs. Leave blank if you do not know yet, and
-    the links are left out until you fill it in with `copier update`.
+    repository and documentation URLs. Leave blank if you do not know yet.
   default: ""
   when: "{{ use_github }}"
 
@@ -107,8 +106,7 @@ features:
   type: str
   multiselect: true
   help: |
-    Quality-of-life extras. Everything here is optional; leave them all off and
-    you still get a working project.
+    Quality-of-life extras (all optional).
   # The devcontainer is on by default for Codespaces, which needs GitHub.
   default: >-
     {{ ['ruff', 'pre-commit', 'notebooks']
@@ -127,9 +125,7 @@ features:
 license:
   type: str
   help: |
-    Licence for your project. "none" writes no LICENSE file, which means nobody
-    else may reuse your work even if the repository is public. Pick a licence if
-    you want others to build on it; you can always add one later.
+    Licence for your project. "none" writes no LICENSE file.
   default: none
   choices:
     No licence (all rights reserved): none
@@ -147,8 +143,7 @@ agent_tools:
   type: str
   multiselect: true
   help: |
-    Which coding agents to set up configuration for. AGENTS.md is always written
-    and holds the actual instructions; these just point each tool at it.
+    Which coding agents to set up configuration for.
   default:
     - cursor
     - claude
