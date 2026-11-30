@@ -201,6 +201,13 @@ all five is worth more than a polished PDF that skips some.
 
 ### 6. Add engineering skills
 
+A skill is a set of written instructions that teaches a coding agent how to do one
+kind of task well, such as writing tests first or reviewing code. Each skill is a
+folder with a `SKILL.md` file: a short description at the top, followed by the
+steps the agent should follow. The agent reads only the descriptions up front, and
+loads the full instructions when a request matches one. Skills are plain Markdown,
+so you can open any of them and read exactly what they tell the agent to do.
+
 We recommend skills from three repositories. Each one gives the agent something
 the others do not:
 
