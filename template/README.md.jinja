@@ -109,7 +109,7 @@ what is left. To take over, read both files, then claim the next step.
 | --- | --- |
 | `{{ background_dir }}/` | Your proposal, papers and notes. Read first, by you and by agents |
 | `src/{{ package_name }}/` | Your package. Qubricks live in `qubricks/`, custom filters in `filters/` |
-| `tests/` | Tests. `uv run pytest` |
+| `tests/` | Tests. `uv run pytest` skips the ones marked slow; `uv run pytest -m ""` runs them all |
 | `{{ plan }}` | The plan: goal, demo and steps, with who has each one |
 | `{{ progress_log }}` | The progress log, kept by agents and by you |
 {% if 'notebooks' in features -%}

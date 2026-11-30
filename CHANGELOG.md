@@ -24,6 +24,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   log, so two branches that each add entries no longer conflict when merged
   locally. `AGENTS.md` explains what to do when GitHub's merge button still
   reports a conflict.
+- Generated projects keep their default test run fast. `uv run pytest` now skips
+  tests marked `@pytest.mark.slow`, rejects misspelt marks, and ends by listing any
+  test that took 2 seconds or more. `-m slow` runs the slow tests and `-m ""` runs
+  everything, which is what CI now does.
+- A "Keep the loop tight" section in the generated `AGENTS.md`. It tells agents
+  which checks to run while iterating, which before each commit, and which only
+  when they are relevant. It also sets a 30-second budget for the default suite,
+  explains when to shrink a test or mark it slow, and asks for at least one fast
+  test per qubrick and filter.
 
 ### Changed
 
