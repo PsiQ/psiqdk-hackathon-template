@@ -132,6 +132,15 @@ def test_agents_md_changes_plan_structure_only_on_the_default_branch(
     assert "never renumber a step" in agents
 
 
+def test_progress_log_entries_are_timestamped_and_attributed(rendered: Path) -> None:
+    """Several people and agents share one log, so each entry says when and by whom."""
+    agents = (rendered / "AGENTS.md").read_text()
+    assert "## YYYY-MM-DD HH:MM +HHMM: Short title of the task" in agents
+    assert '`date "+%Y-%m-%d %H:%M %z"`' in agents
+    assert "*Person's name with Agent tool (model), commit abc1234*" in agents
+    assert "`git rev-parse --short HEAD`" in agents
+
+
 @pytest.mark.parametrize("tool", sorted(AGENT_TOOL_FILES))
 def test_selecting_a_tool_writes_only_its_files(tmp_path: Path, tool: str) -> None:
     project = render(tmp_path / "project", agent_tools=[tool])

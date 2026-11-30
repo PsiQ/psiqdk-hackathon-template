@@ -231,7 +231,8 @@ The status is one of `todo`, `in progress (who, branch)`, `done` or
   branch and push it if the project has a remote, so nobody else starts the same
   step.
 - Mark the step `done` only when its **Done when** check passes, in the same commit
-  as the work and its progress log entry.
+  as the work. Its progress log entry follows in the next commit (see
+  [Keep a progress log](#keep-a-progress-log)).
 - If you stop before it is done, leave it `in progress` and say what is left in
   the log entry's **Next**.
 
@@ -258,7 +259,9 @@ or an approach abandoned. Before a session ends, add one for unfinished work too
 so the next session can pick it up. Use this shape:
 
 ```markdown
-## YYYY-MM-DD: Short title of the task
+## YYYY-MM-DD HH:MM +HHMM: Short title of the task
+
+*Person's name with Agent tool (model), commit abc1234*
 
 - **Done:** what changed, naming the files, qubricks and filters.
 - **Evidence:** how it was checked, such as a test name and instance size, or "not yet verified".
@@ -266,12 +269,34 @@ so the next session can pick it up. Use this shape:
 ```
 
 When the task is a step in the plan, start the title with the step's ID, as in
-`## 2026-12-01: S3: Phase oracle passes on 4 variables`.
+`## 2026-12-01 14:05 +1000: S3: Phase oracle passes on 4 variables`.
+
+Take the timestamp from `date "+%Y-%m-%d %H:%M %z"` when you write the entry,
+not from memory or the conversation. The offset lets a team working across
+timezones put entries in order.
+
+The line under the title says who did the work: the person you are working with,
+then you. Take their name from `git config user.name`, and ask if it is empty.
+Name yourself by tool and model, such as `Claude Code (Claude Opus 4.5)`, so a
+reader can tell which agent wrote what.
+
+Every entry is tied to a commit, in this order:
+
+1. Commit the work, unfinished work included, with a message that names the task.
+   A step's change of status in `{{ plan }}` goes in this commit.
+2. Write the entry, ending the subtitle with that commit's hash from
+   `git rev-parse --short HEAD`.
+3. Commit the entry on its own. It changes only the log, so it needs none of the
+   checks that [Keep the loop tight](#keep-the-loop-tight) asks for before a commit.
+
+A commit cannot contain its own hash, which is why the entry goes in a second
+commit. If the task changed no files, such as a decision or an approach abandoned
+before any code, leave the commit off the subtitle.
 
 Keep entries short enough that a teammate can read a day's log in a few minutes.
 Record dead ends as well as successes, with the reason you stopped; they are what
 stops someone retrying the same thing. Never rewrite an earlier entry; correct it
-with a new one. Commit the log alongside the work it describes.
+with a new one.
 
 `.gitattributes` tells git to keep both sides when two branches have each added
 entries, so a local merge or rebase never conflicts on the log. GitHub's merge
