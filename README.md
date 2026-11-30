@@ -221,14 +221,28 @@ npx skills add obra/superpowers --skill verification-before-completion receiving
 npx skills add addyosmani/agent-skills --skill source-driven-development code-simplification
 ```
 
-The installer detects which coding agents you use and copies the skills into the
-project. Commit them so that collaborators and cloud agents get the same skills.
-Add `-g` to install them for your user account across every project instead.
+The installer asks which coding agents to install for, and whether to install into
+this project or globally for your user account. Add `-g` to skip the question and
+install globally, across every project.
+
+**If skills have been installed locally to the project.** A project install puts
+the skills in `.agents/skills/`, links them into agent-specific folders such as
+`.claude/skills/`, and records where each one came from in `skills-lock.json`.
+Commit all of it so that collaborators and cloud agents get the same skills:
+
+```bash
+git add skills-lock.json ':(glob).*/skills/**'
+git commit -m "chore: add engineering skills"
+```
+
+The quoted pattern matches the `skills/` folder of every agent you picked and
+nothing else, so any other uncommitted work stays out of the commit.
+
+**If skills have been installed globally.** A global install writes to your
+home directory, so there will be nothing to commit.
 
 Agents pick a skill up when your request matches its description, or you can name
 one directly: "grill me on this plan" before you start, "use tdd" when you build.
-Skills run with your agent's full permissions, so skim the `SKILL.md` files before
-you install them.
 
 ### 7. Start the hackathon
 
