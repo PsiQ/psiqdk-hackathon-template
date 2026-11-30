@@ -5,6 +5,14 @@ Notable changes to the template. Generated projects move between these versions 
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased
+
+### Changed
+
+- Step 6 of this README now explains where a project-local skill install puts its
+  files, and gives the command to commit them: the `skills-lock.json` file and
+  every agent's `skills/` folder, and nothing else.
+
 ## 1.2.0 - 2026-11-29
 
 ### Fixed
