@@ -444,8 +444,8 @@ and who is working on what, and the progress log shows how you got there.
 
 ## What happens next
 
-Once step 7 is under way, the plan and the progress log in your project drive the
-work. This section covers working through the event, what to do with the project
+Once your first agent session is under way, the plan and the progress log in your
+project drive the work. This section covers working through the event, what to do with the project
 afterwards, and how to pull in changes to the template.
 
 ### During the hackathon
