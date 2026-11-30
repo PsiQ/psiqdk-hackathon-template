@@ -54,7 +54,7 @@ project_name:
 project_slug:
   type: str
   help: |
-    Directory and repository name. Lowercase letters, digits and hyphens.
+    Repository name. Lowercase letters, digits and hyphens.
   default: "{{ project_name | lower | replace(' ', '-') | replace('_', '-') | regex_replace('[^a-z0-9-]', '') | regex_replace('-+', '-') | trim('-') }}"
   validator: >-
     {% if not project_slug | regex_search('^[a-z0-9][a-z0-9-]*[a-z0-9]$|^[a-z0-9]$') %}
@@ -81,8 +81,6 @@ use_github:
   type: bool
   help: |
     Will you be uploading this project to a private or public GitHub repository?
-    Answer no for a bare-bones local project: no GitHub questions, workflows,
-    templates or repository links. You can change your mind with `copier update`.
   default: true
 
 github_owner:

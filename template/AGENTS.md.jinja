@@ -238,9 +238,16 @@ The status is one of `todo`, `in progress (who, branch)`, `done` or
   set its status to `in progress (who, branch)`, commit that change on the default
   branch and push it if the project has a remote, so nobody else starts the same
   step.
+- Then create a branch for the step, named after its ID and title, such as
+  `s3-phase-oracle`, and do all of the step's work on it. Never commit code
+  straight to the default branch: the only commits made there are claims, agreed
+  plan changes and their progress log entries.
 - Mark the step `done` only when its **Done when** check passes, in the same commit
   as the work. Its progress log entry follows in the next commit (see
   [Keep a progress log](#keep-a-progress-log)).
+- When the step is done, ask the person you are working with how to bring the
+  branch into the default branch, such as with a pull request or a local merge,
+  and do not merge it without their go-ahead.
 - If you stop before it is done, leave it `in progress` and say what is left in
   the log entry's **Next**.
 
@@ -319,5 +326,7 @@ still go in `docs/results.md`.
 ## House rules
 
 - Prefer small, focused changes with tests over large unverified ones.
+- Work that is not a step in the plan, such as a quick fix, also goes on its own
+  branch rather than straight onto the default branch.
 - If you are unsure whether an approach matches the proposal's intent, ask.
 - Do not add dependencies beyond PsiQDK without saying why.

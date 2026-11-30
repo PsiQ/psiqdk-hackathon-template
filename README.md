@@ -41,33 +41,102 @@ Work through these steps in order. By the end of step 3 you have a project whose
 tests pass; steps 4 to 6 get it ready for your first agent session, and step 7
 starts it.
 
+Every command in a grey box below is typed into a terminal, the text window where
+you run commands (also called a shell or command line):
+
+- **macOS:** open the Terminal app. Press Cmd+Space, type `Terminal` and press Enter.
+- **Linux:** open your distribution's terminal, often with Ctrl+Alt+T.
+- **Windows:** on most PCs, open the Ubuntu app that WSL 2 installs, not
+  PowerShell or Command Prompt. On an Arm PC, use PowerShell.
+  [Step 1](#1-prerequisites) explains both, including how to install WSL 2.
+- **In Cursor or VS Code:** choose **Terminal → New Terminal** from the menu bar.
+
+Then move to the folder where you normally keep your code with `cd`, short for
+"change directory". For example, if you keep your code in a folder called `code` in
+your home directory:
+
+```bash
+cd ~/code
+```
+
+If you do not have such a folder yet, `mkdir -p ~/code && cd ~/code` creates one and
+moves into it. Step 2 creates your project as a new folder inside this one.
+
+To run a command, paste it into the terminal and press Enter. Paste a multi-line
+box all at once: a line ending in `\` continues on the next line.
+
 ### 1. Prerequisites
 
-You need [uv](https://docs.astral.sh/uv/) (which manages Python for you) and `git`.
+**Pick where you will work.** PsiQDK's simulator ships binaries for macOS, Apple
+Silicon included, and for x86_64 Linux. Anywhere else, `uv sync` in step 3 fails
+while installing it:
+
+| If you are on                        | Do this                                                                                          |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| macOS, or x86_64 Linux               | Work locally. On a Mac, run natively rather than in a local Dev Container, which is arm64 Linux  |
+| Windows on an x86_64 PC (most PCs)   | Work locally inside WSL 2, set up as described below                                             |
+| Windows on an Arm PC, or arm64 Linux | Use [GitHub Codespaces](https://github.com/features/codespaces), as described below              |
+
+To tell which kind of Windows PC you have, open **Settings → System → About** and
+look at **System type**: "x64-based processor" is x86_64, and "ARM-based
+processor" is Arm.
+
+**Only on Windows on an x86_64 PC: set up WSL 2.** WSL 2 runs Linux inside
+Windows. Right-click the Start button, choose **Terminal (Admin)** (on Windows 10,
+**Windows PowerShell (Admin)**), and run:
+
+```powershell
+wsl --install
+```
+
+Restart the PC when it asks. Ubuntu then opens and asks you to choose a Linux
+username and password. The password is for installing software later; nothing
+appears on screen as you type it. From now on, open **Ubuntu** from the Start menu
+whenever this guide says to use a terminal, and keep your projects in your Linux
+home folder (`~/code` rather than anything under `/mnt/c`), where file access is
+much faster. Ubuntu comes with git already installed.
+
+**Installing uv.** You need [uv](https://docs.astral.sh/uv/), which manages Python
+for you, and `git`. On macOS, Linux and WSL, install uv with:
 
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
-Restart your shell afterwards so that `uv` is on your `PATH`.
-
-**Platforms.** PsiQDK's simulator ships binaries for macOS, Apple Silicon
-included, and for x86_64 Linux. Anywhere else, `uv sync` in step 3 fails while
-installing it:
-
-| If you are on          | Do this                                                                                                                                                               |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| macOS, or x86_64 Linux | Work locally. On a Mac, run natively rather than in a local Dev Container, which is arm64 Linux                                                                       |
-| Windows                | Use WSL 2 on an x86_64 PC, or [GitHub Codespaces](https://github.com/features/codespaces). An Arm Windows machine runs arm64 Linux under WSL, so use Codespaces there |
-| arm64 Linux            | Use Codespaces                                                                                                                                                        |
-
-Codespaces needs no local install at all: generate the project, push it (step 4),
-and open it in a Codespace, where the devcontainer sets everything up.
-
-Optionally install the [GitHub CLI](https://cli.github.com/) (`gh`), which makes
-step 4 a single command.
+Then close the terminal and open a new one, so that it can find `uv`. Run
+`uv --version` to check.
 
 You do not need to install Copier or Python yourself. `uvx` fetches Copier on demand.
+
+**Only if you will put your project on GitHub:** also install the
+[GitHub CLI](https://cli.github.com/) (`gh`). It signs your terminal in to GitHub,
+which pushing needs, and makes step 4 a single command.
+
+**Only on an Arm Windows PC or arm64 Linux: use Codespaces.** A Codespace is a Linux machine in the cloud that you use from
+your browser, with PsiQDK and everything else set up for you. You still generate
+the project on your own machine and push it to GitHub, which needs uv, git and a
+[GitHub account](https://github.com/signup), but not PsiQDK.
+
+- **On an Arm Windows PC**, work in PowerShell rather than WSL. Install uv with the
+  command below, then install [Git for Windows](https://git-scm.com/downloads/win)
+  and the GitHub CLI, and open a new PowerShell window. Run this guide's commands
+  in PowerShell with two changes: run the parts of a line joined by `&&` as
+  separate commands, and type a command split over lines ending in `\` as one line
+  without the `\`.
+
+  ```powershell
+  powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+  ```
+
+- **On arm64 Linux**, install uv with the `curl` command above.
+
+Then follow steps 2 to 4, answering yes to the GitHub question and leaving the
+devcontainer feature on, as it is by default. In step 3, skip `uv sync`,
+`uv run pytest` and `uv run pre-commit install`; they run in the Codespace instead.
+Once the project is on GitHub, open its page, press **Code → Codespaces → Create
+codespace**, and wait a few minutes until the terminal at the bottom prints
+"Ready". Run `uv run pytest` there to check it works, and carry on from step 5 in
+the Codespace.
 
 ### 2. Create your project
 
@@ -75,11 +144,15 @@ You do not need to install Copier or Python yourself. `uvx` fetches Copier on de
 uvx copier copy gh:PsiQ/psiqdk-hackathon-template my-project
 ```
 
+Replace `my-project` with the name you want for your project's folder, such as
+`magic-state-study`. Copier creates that folder; the rest of this guide calls it
+`my-project`, so use your name wherever you see that.
+
 Copier asks a short series of questions, starting with your name and email. Press
 Enter to accept any default.
 
-If you have already set up git, you can fill in your name and email from it instead,
-so they match your commits:
+**Optional, only if git already knows your name and email:** you can fill them in
+from git instead, so they match your commits:
 
 ```bash
 uvx copier copy \
@@ -96,6 +169,9 @@ prints the `git config` command that sets them.
 project: no GitHub owner question, no GitHub Actions and no repository links.
 
 ### 3. First steps
+
+**Only if you are using Codespaces:** run just the `cd` and `git` lines below, then
+go to step 4. The rest of this step happens in the Codespace instead.
 
 ```bash
 cd my-project
@@ -116,7 +192,7 @@ That runs the example qubricks in `src/<your_package>/qubricks/`, which simulate
 small circuit and produce a resource estimate. They are there to be read and then
 replaced by your own.
 
-If you selected `pre-commit` (on by default) install its git hook
+**Only if you kept the `pre-commit` feature (on by default):** install its git hook
 so the checks run before each commit:
 
 ```bash
@@ -124,24 +200,47 @@ uv run pre-commit install
 ```
 
 The checks include a 5 MB large-file guard, because a large data file is painful to
-remove once it is in history. Skip this if you turned the feature off. In a
-Codespace or Dev Container the hook is installed for you.
+remove once it is in history. In a Codespace or Dev Container the hook is installed
+for you.
 
 ### 4. Push it to your own repository
 
-The project is yours. Put it anywhere, public or private.
+**Only if you answered yes to the GitHub question.** If you answered no, skip to
+step 5: nothing in the project needs a remote, though you can still push it to
+another host yourself. To move to GitHub later, run `uvx copier update` and answer
+yes; the GitHub extras are offered again.
 
-If using GitHub you can either create a repo using the web interface (initialised empty, i.e. without a README) and follow the instructions there, or if you have the [GitHub CLI](https://cli.github.com/), you can simply do:
+The project is yours, so the repository can be public or private. You need a
+[GitHub account](https://github.com/signup), and your terminal needs to be signed
+in to it before it can push. GitHub does not accept your account password from the
+terminal, so sign in with the [GitHub CLI](https://cli.github.com/) instead. Run
+this once, choose GitHub.com, HTTPS and logging in with a web browser, and answer
+yes when it offers to authenticate git:
+
+```bash
+gh auth login
+```
+
+Name the repository with the repository name you gave Copier, which is the
+`project_slug` line in your project's `.copier-answers.yml`. Copier built the
+project's GitHub links from that name and your GitHub owner, so a repository with
+any other name leaves those links broken. Then create the repository and push to
+it in one command:
 
 ```bash
 gh repo create my-project --private --source . --push
 ```
 
-(Swap `--private` for `--public` to make it visible to everyone.)
+Replace `my-project` with that repository name. **Only if the GitHub owner you gave
+Copier is an organisation** rather than your own account, write it as
+`organisation-name/my-project`. Swap `--private` for `--public` to make the
+repository visible to everyone.
 
-If you answered no to the GitHub question, nothing in the project needs a remote and
-you can skip this step. To move to GitHub later, run `uvx copier update` and answer
-yes; the GitHub extras are offered again.
+If you would rather use the website, create a repository at
+[github.com/new](https://github.com/new) with the same name and owner, leaving it
+empty: no README, `.gitignore` or licence, because your project already has them.
+Then run the commands GitHub shows under "push an existing repository from the
+command line".
 
 ### 5. Add your background materials
 
@@ -224,11 +323,11 @@ repositories also have their own versions of test-driven development, debugging 
 planning. We install only the skills listed above from them, so an agent never has
 two competing instructions for the same job.
 
-Install them from inside your project. The installer runs with `npx` and needs
-[Node.js](https://nodejs.org/) 22.20 or later; `node --version` shows yours:
+Run these commands from your project folder, where step 3 left you; if you have
+opened a new terminal since, `cd` into it first. The installer runs with `npx` and
+needs [Node.js](https://nodejs.org/) 22.20 or later; `node --version` shows yours:
 
 ```bash
-cd my-project
 npx skills add mattpocock/skills --skill \
   grilling grill-me grill-with-docs domain-modeling codebase-design \
   improve-codebase-architecture prototype tdd implement diagnosing-bugs \
@@ -331,8 +430,8 @@ Before writing any code:
 3. Grill me on the plan until we agree on it, including what we will demo at
    the end.
 
-Once we agree, write the plan to the plan file, build the first step test-first,
-and add an entry to the progress log when it is done.
+Once we agree, write the plan to the plan file, then build the first step
+test-first on its own branch, and add an entry to the progress log when it is done.
 ```
 
 The agent should come back with questions before it writes anything. Answering
@@ -361,7 +460,7 @@ result, leaving any conflicts for you to resolve like a normal merge.
 | `author_name`    | asked, or from git                                                                 | Used in `pyproject.toml` and the licence                                                             |
 | `author_email`   | asked, or from git                                                                 | Used in `pyproject.toml`                                                                             |
 | `project_name`   | asked                                                                              | Human-readable name, used in the README and docs                                                     |
-| `project_slug`   | derived from the name                                                              | Directory and repository name                                                                        |
+| `project_slug`   | derived from the name                                                              | Repository name                                                                                      |
 | `package_name`   | derived from the slug                                                              | The Python package you will `import`                                                                 |
 | `description`    | a generic one-liner                                                                | One sentence on what the project investigates                                                        |
 | `use_github`     | yes                                                                                | Whether the project will live on GitHub. No gives a local project with nothing GitHub-specific       |

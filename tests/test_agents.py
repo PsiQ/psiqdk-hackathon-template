@@ -140,6 +140,13 @@ def test_agents_md_changes_plan_structure_only_on_the_default_branch(
     assert "never renumber a step" in agents
 
 
+def test_agents_md_does_each_step_on_its_own_branch(rendered: Path) -> None:
+    """Otherwise agents commit their work straight onto the default branch."""
+    agents = " ".join((rendered / "AGENTS.md").read_text().split())
+    assert "create a branch for the step" in agents
+    assert "Never commit code straight to the default branch" in agents
+
+
 def test_progress_log_entries_are_timestamped_and_attributed(rendered: Path) -> None:
     """Several people and agents share one log, so each entry says when and by whom."""
     agents = (rendered / "AGENTS.md").read_text()

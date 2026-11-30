@@ -19,8 +19,10 @@ curl -LsSf https://astral.sh/uv/install.sh | sh   # macOS and Linux
 
 PsiQDK's simulator ships binaries for macOS and for x86_64 Linux, WSL 2 included,
 so `uv sync` fails anywhere else. On Windows, work inside WSL 2, but not on an Arm
-Windows machine, where WSL runs arm64 Linux. On Apple Silicon, work natively rather
-than in a local Linux container, which is arm64.
+Windows machine, where WSL runs arm64 Linux. If you do not have WSL yet, run
+`wsl --install` in an administrator PowerShell, restart, and run every command here
+in the Ubuntu app it installs. On Apple Silicon, work natively rather than in a
+local Linux container, which is arm64.
 {%- if 'devcontainer' in features and use_github %}
 On Arm Windows or arm64 Linux, use a [codespace](#or-skip-local-setup-entirely)
 instead.
@@ -102,7 +104,9 @@ own entries too, so decisions made away from an agent are recorded; leave the ag
 off the attribution line when there wasn't one.
 
 When several of you work at once, claim a step in the plan before starting it, by
-committing its new status on the default branch, so nobody else picks it up. To
+committing its new status on the default branch, so nobody else picks it up. Then
+do the step's work on a branch of its own: `AGENTS.md` tells agents to create one
+for each step and never to commit code straight to the default branch. To
 hand over, make sure your step's status is current and your last log entry says
 what is left. To take over, read both files, then claim the next step.
 
