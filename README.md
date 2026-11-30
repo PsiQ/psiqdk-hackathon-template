@@ -281,8 +281,8 @@ Read the report yourself, and remove or fix anything it flags before going on. A
 an organiser if you are unsure. The check is a second pair of eyes, not a
 guarantee: a well-hidden instruction can mislead the agent doing the checking too.
 
-**Then, start the project.** Paste this into the same chat, editing it to say how
-long you have or which part of the proposal to tackle first:
+**Then, start the project.** Read the below prompt and make any edits you need. 
+Then open a new chat, paste it in, and submit:
 
 ```text
 We are starting our PsiQDK hackathon project. Read AGENTS.md, then everything in
