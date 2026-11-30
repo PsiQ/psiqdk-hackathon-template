@@ -8,9 +8,10 @@ you and an AI coding agent ready to help.
 
 **Context.** You arrive at a PsiQDK hackathon with a one-to-two page research
 proposal in some area of fault-tolerant quantum computing, and a few hours to turn it
-into working code: qubricks, resource estimates, and evidence that they do what you
-think they do. Much of that code may be written using an AI coding agent. This
-template takes care of the project setup so the time goes on the research, and it
+into working code: qubricks, filters for the compilation pipeline, resource
+estimates, and evidence that they do what you think they do. Much of that code may
+be written using an AI coding agent. This template takes care of the project setup
+so the time goes on the research, and it
 sets the project up so the agent works the way a hackathon needs: from your
 proposal, backing its results with evidence, and leaving a record of what it did.
 
@@ -290,8 +291,8 @@ background/, starting with the proposal, then the progress log.
 Before writing any code:
 1. Summarise the proposal in a few sentences: the question it asks, and what a
    successful result would look like by the end of the hackathon.
-2. Propose a plan as a short list of small steps. For each step, name the qubrick
-   or experiment, and the evidence that would show it works.
+2. Propose a plan as a short list of small steps. For each step, name the qubrick,
+   filter or experiment, and the evidence that would show it works.
 3. Grill me on the plan until we agree on it, including what we will demo at
    the end.
 

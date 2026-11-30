@@ -75,7 +75,7 @@ Open the project in your coding agent and give it something like:
 
 > Read `AGENTS.md` and everything in `{{ background_dir }}/`. Summarise what this
 > project is trying to do in your own words, then propose a plan for a
-> proof of concept: which qubricks to build, in what order, and how we will know
+> proof of concept: which qubricks or filters to build, in what order, and how we will know
 > each one is correct. Do not write code yet.
 
 Making it summarise first is worth the extra turn. If its summary of your proposal is
@@ -94,7 +94,7 @@ your own entries too, so decisions made away from an agent are recorded.
 | Path | What it holds |
 | --- | --- |
 | `{{ background_dir }}/` | Your proposal, papers and notes. Read first, by you and by agents |
-| `src/{{ package_name }}/` | Your package. Qubricks live in `qubricks/` |
+| `src/{{ package_name }}/` | Your package. Qubricks live in `qubricks/`, custom filters in `filters/` |
 | `tests/` | Tests. `uv run pytest` |
 | `{{ progress_log }}` | The progress log, kept by agents and by you |
 {% if 'notebooks' in features -%}
@@ -166,6 +166,12 @@ Building qubricks:
 - [Qubricks](https://docs.construct.psiquantum.com/psiqdk-workbench/new-tutorials/Qubricks.html)
 - [The QPU](https://docs.construct.psiquantum.com/psiqdk-workbench/new-tutorials/QPU-Object.html)
 - [Qubricks library](https://docs.construct.psiquantum.com/psiqdk-algorithms/qubricks.html), worth searching before you write a subroutine yourself
+
+Compiling with filters, where compilation research happens:
+
+- [The filter pipeline](https://docs.construct.psiquantum.com/psiqdk-workbench/new-tutorials/Configuring-Execution.html), and the simulation, compilation and utility filters built into it
+- [The compilation pipeline](https://docs.construct.psiquantum.com/psiqdk-workbench/deepdives/Compilation-Pipeline.html), a deep dive into how filters transform a program
+- [Writing a custom filter](https://docs.construct.psiquantum.com/psiqdk-workbench/reference/reference_op_streams.html)
 
 Checking your work:
 

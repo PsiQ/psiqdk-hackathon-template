@@ -49,6 +49,7 @@ Use `uv run <cmd>` for everything. Do not activate the virtual environment, call
 | --- | --- |
 | `{{ background_dir }}/` | Proposal, papers and notes. Read before planning |
 | `src/{{ package_name }}/qubricks/` | Qubricks. The example here is meant to be replaced |
+| `src/{{ package_name }}/filters/` | Custom filters, if the project needs any. Create it with the first one |
 | `tests/` | Tests |
 | `{{ progress_log }}` | The progress log. Read it first, add to it after each task |
 {% if 'notebooks' in features -%}
@@ -70,7 +71,7 @@ it can be rerun without a human clicking through cells.
 **Docs are generated from docstrings.** `docs/reference.md` renders
 `src/{{ package_name }}/` through mkdocstrings, so improve the docstring rather than
 writing a second description in the docs. Record findings in `docs/results.md`,
-naming the qubrick and parameters behind every number.
+naming the qubrick, filter pipeline and parameters behind every number.
 
 **Offer a write-up when work is done.** After finishing a piece of work, ask the
 person you are working with whether they want it written up in `docs/`, and write
@@ -86,18 +87,29 @@ other quantum SDKs and do not transfer:
 - [Workbench getting started](https://docs.construct.psiquantum.com/psiqdk-workbench/Getting-Started.html)
 - [Qubricks](https://docs.construct.psiquantum.com/psiqdk-workbench/new-tutorials/Qubricks.html) and [the QPU](https://docs.construct.psiquantum.com/psiqdk-workbench/new-tutorials/QPU-Object.html)
 - [Qubricks library](https://docs.construct.psiquantum.com/psiqdk-algorithms/qubricks.html), worth searching before writing a subroutine yourself
+- [The filter pipeline and its built-in filters](https://docs.construct.psiquantum.com/psiqdk-workbench/new-tutorials/Configuring-Execution.html), [the compilation pipeline](https://docs.construct.psiquantum.com/psiqdk-workbench/deepdives/Compilation-Pipeline.html) and [writing a custom filter](https://docs.construct.psiquantum.com/psiqdk-workbench/reference/reference_op_streams.html)
 - [Numeric resource estimates](https://docs.construct.psiquantum.com/psiqdk-workbench/howtos/Get-Numeric-Resource-Estimate.html) and [statevector simulation](https://docs.construct.psiquantum.com/psiqdk-workbench/howtos/Run-Statevector-Simulation.html)
 - [Testing and debugging](https://docs.construct.psiquantum.com/psiqdk-workbench/new-tutorials/Testing-Debugging.html) and [troubleshooting](https://docs.construct.psiquantum.com/psiqdk/troubleshooting.html)
 
+Qubricks describe what a program computes. The QPU then passes the program's
+instructions through a pipeline of filters, each of which simulates, analyses or
+transforms them, and compilation happens in that pipeline. If the proposal is about
+how a program is compiled rather than what it computes, expect to write or rearrange
+filters, not qubricks.
+
 ## Evidence
 
-A result needs evidence, not just code that runs. For each qubrick, prefer in this
-order: a statevector check on a small instance; a comparison against a known
-classical result; an algebraic identity; a structural check on the circuit. State
-plainly which one you used and what it does not cover.
+A result needs evidence, not just code that runs. For each qubrick or filter,
+prefer in this order: a statevector check on a small instance; a comparison against
+a known classical result; an algebraic identity; a structural check on the circuit.
+State plainly which one you used and what it does not cover. For a filter that
+transforms the program, the statevector check means running the same small program
+with and without the filter and showing that the results agree.
 
-When you report resource numbers, say which qubrick they came from, at what
-parameters, and that you ran it rather than estimating by hand.
+When you report resource numbers, say which qubrick they came from, which filters
+were in the pipeline, at what parameters, and that you ran it rather than
+estimating by hand. Compilation filters change the counts, so a number without its
+pipeline cannot be compared with anything.
 
 ## Keep a progress log
 
@@ -106,14 +118,14 @@ agents, and ends with a demo. `{{ progress_log }}` is how the next session, the
 rest of the team and the final write-up find out what happened.
 
 Add an entry at the bottom of `{{ progress_log }}` after each task you finish: a
-qubrick built, a test passing, a resource estimate run, a decision made, or an
-approach abandoned. Before a session ends, add one for unfinished work too, so
-the next session can pick it up. Use this shape:
+qubrick or filter built, a test passing, a resource estimate run, a decision made,
+or an approach abandoned. Before a session ends, add one for unfinished work too,
+so the next session can pick it up. Use this shape:
 
 ```markdown
 ## YYYY-MM-DD: Short title of the task
 
-- **Done:** what changed, naming the files and qubricks.
+- **Done:** what changed, naming the files, qubricks and filters.
 - **Evidence:** how it was checked, such as a test name and instance size, or "not yet verified".
 - **Next:** what comes next, or what is blocking it.
 ```
