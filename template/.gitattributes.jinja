@@ -1,0 +1,6 @@
+{% set progress_log = 'docs/progress.md' if 'docs' in features else 'PROGRESS.md' -%}
+# Branches each add entries to the bottom of the progress log, so a local merge
+# keeps both sides' entries instead of reporting a conflict. GitHub's merge
+# button ignores this: if a pull request shows a conflict only in the log, merge
+# the default branch into it locally and push.
+{{ progress_log }} merge=union

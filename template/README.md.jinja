@@ -1,4 +1,5 @@
 {% set progress_log = 'docs/progress.md' if 'docs' in features else 'PROGRESS.md' -%}
+{% set plan = 'docs/plan.md' if 'docs' in features else 'PLAN.md' -%}
 # {{ project_name }}
 
 {{ description }}
@@ -76,7 +77,8 @@ Open the project in your coding agent and give it something like:
 > Read `AGENTS.md` and everything in `{{ background_dir }}/`. Summarise what this
 > project is trying to do in your own words, then propose a plan for a
 > proof of concept: which qubricks or filters to build, in what order, and how we will know
-> each one is correct. Do not write code yet.
+> each one is correct. Do not write code yet. Once we agree, write the plan to
+> `{{ plan }}`.
 
 Making it summarise first is worth the extra turn. If its summary of your proposal is
 wrong, you want to find out before it has written a thousand lines based on the
@@ -84,10 +86,22 @@ misunderstanding.
 
 ## Keeping track
 
-`AGENTS.md` tells agents to add an entry to `{{ progress_log }}` after each task:
-what they did, how they checked it, and what comes next. Read it to catch up after
-a break or to hand over to a teammate, and mine it for your demo at the end. Add
-your own entries too, so decisions made away from an agent are recorded.
+Two files let anyone, person or agent, pick up the work where someone else left it.
+
+`{{ plan }}` is the plan: the goal, what you will demo, and a short list of steps,
+each with the check that shows it is done and who is working on it. Your first
+agent session writes it with you. After that, agents keep each step's status
+current, and only add, split or drop steps when you agree.
+
+`{{ progress_log }}` is the record. `AGENTS.md` tells agents to add an entry after
+each task: what they did, how they checked it, and what comes next. Read it to
+catch up after a break, and mine it for your demo at the end. Add your own entries
+too, so decisions made away from an agent are recorded.
+
+When several of you work at once, claim a step in the plan before starting it, by
+committing its new status on the default branch, so nobody else picks it up. To
+hand over, make sure your step's status is current and your last log entry says
+what is left. To take over, read both files, then claim the next step.
 
 ## Where things go
 
@@ -96,6 +110,7 @@ your own entries too, so decisions made away from an agent are recorded.
 | `{{ background_dir }}/` | Your proposal, papers and notes. Read first, by you and by agents |
 | `src/{{ package_name }}/` | Your package. Qubricks live in `qubricks/`, custom filters in `filters/` |
 | `tests/` | Tests. `uv run pytest` |
+| `{{ plan }}` | The plan: goal, demo and steps, with who has each one |
 | `{{ progress_log }}` | The progress log, kept by agents and by you |
 {% if 'notebooks' in features -%}
 | `notebooks/` | Where you explore. Start with `quickstart.ipynb` |
@@ -138,9 +153,9 @@ belongs in `tests/`.
 uv run mkdocs serve
 ```
 
-`docs/results.md` is where your numbers and evidence go, `docs/progress.md` is the
-progress log, and `docs/reference.md` pulls the API reference out of your
-docstrings, so there is no second copy to keep in step.
+`docs/results.md` is where your numbers and evidence go, `docs/plan.md` is the
+plan, `docs/progress.md` is the progress log, and `docs/reference.md` pulls the API
+reference out of your docstrings, so there is no second copy to keep in step.
 {%- endif %}
 
 ## Working with PsiQDK

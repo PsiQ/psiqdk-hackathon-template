@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import subprocess
 import tomllib
 from pathlib import Path
 
@@ -129,6 +130,41 @@ def test_project_readme_points_at_the_progress_log(tmp_path: Path) -> None:
     with_docs = (render(tmp_path / "with", features=["docs"]) / "README.md").read_text()
     assert "`PROGRESS.md`" in without
     assert "`docs/progress.md`" in with_docs
+
+
+def test_project_readme_points_at_the_plan(tmp_path: Path) -> None:
+    """Participants should know where the plan is, to take over a step or hand one on."""
+    without = (render(tmp_path / "without", features=[]) / "README.md").read_text()
+    with_docs = (render(tmp_path / "with", features=["docs"]) / "README.md").read_text()
+    assert "`PLAN.md`" in without
+    assert "`docs/plan.md`" in with_docs
+
+
+@pytest.mark.parametrize(
+    "features,log,plan",
+    [([], "PROGRESS.md", "PLAN.md"), (["docs"], "docs/progress.md", "docs/plan.md")],
+    ids=["without-docs", "with-docs"],
+)
+def test_git_union_merges_the_log_but_not_the_plan(
+    tmp_path: Path, features: list[str], log: str, plan: str
+) -> None:
+    """Branches each append to the log, so keeping both sides is always right.
+
+    The plan's status lines are edited in place, where a union merge would keep
+    both versions of a line instead of flagging the conflict.
+    """
+    project = render(tmp_path / "project", features=features)
+    subprocess.run(["git", "init", "-q"], cwd=project, check=True)
+
+    def merge_attribute(path: str) -> str:
+        result = subprocess.run(
+            ["git", "check-attr", "merge", "--", path],
+            cwd=project, check=True, capture_output=True, text=True,
+        )
+        return result.stdout.strip().rsplit(": ", 1)[-1]
+
+    assert merge_attribute(log) == "union"
+    assert merge_attribute(plan) == "unspecified"
 
 
 def test_gitignore_guards_large_data_but_not_the_folder(rendered: Path) -> None:

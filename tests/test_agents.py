@@ -98,6 +98,40 @@ def test_agents_md_keeps_a_progress_log_in_one_place(
     assert f"`{elsewhere}`" not in agents
 
 
+@pytest.mark.parametrize(
+    "features,plan,elsewhere",
+    [([], "PLAN.md", "docs/plan.md"), (["docs"], "docs/plan.md", "PLAN.md")],
+    ids=["without-docs", "with-docs"],
+)
+def test_agents_md_keeps_a_plan_in_one_place(
+    tmp_path: Path, features: list[str], plan: str, elsewhere: str
+) -> None:
+    """The plan sits beside the log: a page on the docs site, or at the root."""
+    project = render(tmp_path / "project", features=features)
+    agents = (project / "AGENTS.md").read_text()
+
+    assert (project / plan).is_file(), "the plan agents are told to keep must exist"
+    assert f"`{plan}`" in agents
+    assert not (project / elsewhere).exists(), "two plans would disagree"
+    assert f"`{elsewhere}`" not in agents
+
+
+def test_plan_steps_say_what_done_means_before_work_starts(rendered: Path) -> None:
+    """Otherwise a step gets marked done because its code runs, not because it works."""
+    agents = " ".join((rendered / "AGENTS.md").read_text().split())
+    assert "**Done when:**" in agents
+    assert "before you start the step" in agents
+
+
+def test_agents_md_changes_plan_structure_only_on_the_default_branch(
+    rendered: Path,
+) -> None:
+    """Two branches that each add a step would give both the same ID."""
+    agents = " ".join((rendered / "AGENTS.md").read_text().split())
+    assert "only on the default branch" in agents
+    assert "never renumber a step" in agents
+
+
 @pytest.mark.parametrize("tool", sorted(AGENT_TOOL_FILES))
 def test_selecting_a_tool_writes_only_its_files(tmp_path: Path, tool: str) -> None:
     project = render(tmp_path / "project", agent_tools=[tool])

@@ -24,8 +24,9 @@ new project containing:
 - A `background/` folder for your proposal, papers and notes, which agents are told
   to read before they plan anything.
 - An `AGENTS.md` that tells coding agents how to work in the project: read the
-  proposal first, back every result with evidence, follow the PsiQDK documentation,
-  and add to a progress log after each task so the team can follow along. Small
+  proposal first, agree a step-by-step plan before writing code, back every result
+  with evidence, follow the PsiQDK documentation, and add to a progress log after
+  each task, so the team can follow along and hand work over cleanly. Small
   pointer files send Cursor, Claude Code, GitHub Copilot and the Gemini CLI to it.
 - Optional extras chosen when you generate: an example notebook, a documentation
   site, linting, CI and a one-click Codespaces environment.
@@ -286,7 +287,7 @@ Then open a new chat, paste it in, and submit:
 
 ```text
 We are starting our PsiQDK hackathon project. Read AGENTS.md, then everything in
-background/, starting with the proposal, then the progress log.
+background/, starting with the proposal, then the plan and the progress log.
 
 Before writing any code:
 1. Summarise the proposal in a few sentences: the question it asks, and what a
@@ -296,14 +297,14 @@ Before writing any code:
 3. Grill me on the plan until we agree on it, including what we will demo at
    the end.
 
-Once we agree, build the first step test-first, and add an entry to the
-progress log when it is done.
+Once we agree, write the plan to the plan file, build the first step test-first,
+and add an entry to the progress log when it is done.
 ```
 
 The agent should come back with questions before it writes anything. Answering
 them is the quickest way to make sure it builds what your proposal describes. From
-there, work through the plan one step at a time, and check the progress log to see
-where things stand.
+there, work through the plan one step at a time. The plan shows where things stand
+and who is working on what, and the progress log shows how you got there.
 
 ## Pulling in template improvements
 
@@ -349,7 +350,7 @@ marked _GitHub only_ cannot be selected if you answered no to `use_github`.
 | `pyright`         | off                         | Type checking in basic mode. `uv run pyright`                                                                                                                              |
 | `github_actions`  | on                          | _GitHub only._ Runs your tests and checks on every push and pull request                                                                                                   |
 | `notebooks`       | on                          | `notebooks/quickstart.ipynb`, with ipykernel. With `docs` on, notebooks are also pages of the site                                                                         |
-| `docs`            | off                         | An MkDocs Material site in `docs/`, with the API reference built from your docstrings. The progress log moves from `PROGRESS.md` to a page on the site, `docs/progress.md` |
+| `docs`            | off                         | An MkDocs Material site in `docs/`, with the API reference built from your docstrings. The plan and progress log move onto it, as `docs/plan.md` and `docs/progress.md`    |
 | `devcontainer`    | on with GitHub, off without | A ready-made environment for GitHub Codespaces or VS Code Dev Containers                                                                                                   |
 
 ### A note on the licence default
@@ -366,7 +367,7 @@ later by running `uvx copier update`.
 ### Agent tools
 
 `AGENTS.md` is always written and holds the repository instructions, including
-keeping the progress log, and defers to the PsiQDK documentation for how to write
+keeping the plan and the progress log, and defers to the PsiQDK documentation for how to write
 PsiQDK code. Selecting a tool
 just points it at that file, so picking several costs nothing and conflicts with
 nothing.
