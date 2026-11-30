@@ -83,14 +83,37 @@ CI runs every check, slow tests included, on each push. Start the next task whil
 it runs, and come back if it fails.
 {%- endif %}
 
+### Expensive runs
+
+Statevector simulations and resource estimates are where the time goes, whether
+they run in a test, a script or a notebook. A statevector doubles in cost with
+every qubit, a resource estimate grows with the number of instructions the program
+emits and the filters they pass through, and a parameter sweep multiplies either.
+
+- Build and debug at the smallest instance that exercises the behaviour. Grow it
+  only once the small one works, and only as far as the result needs.
+- Run a large instance only when a result rests on it: a number for the write-up,
+  the demo, or a plan step's **Done when** check.
+- Before a run that could take more than a few minutes, time it at two or three
+  smaller sizes to see how its runtime grows. Tell the person you are working with
+  how long you expect it to take and why the result needs it, and wait for their
+  go-ahead. This predicts how long a run takes, never what it reports: every
+  resource number still comes from a run.
+- Start a sweep with a few widely spaced points, and add points only where the
+  result changes.
+- Run each expensive configuration once. Record its parameters and results in
+  `{{ progress_log }}` so nobody reruns it for the same number, and while it runs,
+  work on something else.
+{%- if 'notebooks' in features %}
+- Keep notebook instances small: a notebook is rerun top to bottom before every
+  commit, so a long run belongs in a slow test or a script instead.
+{%- endif %}
+
 ### Slow tests
 
 The default suite has to stay quick enough to run before every commit: under 30
 seconds in total.
 
-- Prove each behaviour on the smallest instance that exercises it. Statevector
-  simulation doubles in cost with every qubit, and parameter sweeps multiply, so
-  these are what make a suite slow.
 - Each test run ends by listing any test that took 2 seconds or more. Shrink a
   listed test if a smaller instance proves the same thing; otherwise mark it
   `@pytest.mark.slow`.

@@ -92,3 +92,20 @@ def test_agents_md_says_how_to_keep_the_default_suite_fast(rendered: Path) -> No
     assert "uv run pytest -m slow" in agents
     assert "--durations-min=2" in addopts
     assert "2 seconds or more" in agents
+
+
+def test_agents_md_asks_before_a_long_simulation_or_estimate(rendered: Path) -> None:
+    """Statevector runs and resource estimates outside tests cost time too."""
+    agents = " ".join((rendered / "AGENTS.md").read_text().split())
+    assert "### Expensive runs" in agents
+    assert "wait for their go-ahead" in agents
+    assert "never what it reports" in agents, "timing a smaller run must not become extrapolating costs"
+
+
+def test_agents_md_keeps_notebook_runs_short_only_when_there_are_notebooks(tmp_path: Path) -> None:
+    advice = "Keep notebook instances small"
+    with_notebooks = render(tmp_path / "with", features=["notebooks"])
+    without = render(tmp_path / "without", features=[])
+
+    assert advice in (with_notebooks / "AGENTS.md").read_text()
+    assert advice not in (without / "AGENTS.md").read_text()

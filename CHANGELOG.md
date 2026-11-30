@@ -33,6 +33,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   when they are relevant. It also sets a 30-second budget for the default suite,
   explains when to shrink a test or mark it slow, and asks for at least one fast
   test per qubrick and filter.
+- Guidance in that section on expensive runs, in tests, scripts and notebooks
+  alike. Agents develop statevector simulations and resource estimates at the
+  smallest useful instance, run large instances only when a result rests on them,
+  and time a run at smaller sizes first and ask before starting one that could
+  take more than a few minutes. They start sweeps coarse, and record each expensive
+  run so nobody repeats it.
 
 ### Changed
 
