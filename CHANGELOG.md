@@ -5,6 +5,13 @@ Notable changes to the template. Generated projects move between these versions 
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased
+
+### Changed
+
+- The `github_owner`, `features`, `license` and `agent_tools` questions are now
+  shorter.
+
 ## 1.4.0 - 2026-11-30
 
 ### Added
