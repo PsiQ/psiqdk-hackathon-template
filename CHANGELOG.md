@@ -5,7 +5,7 @@ Notable changes to the template. Generated projects move between these versions 
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## Unreleased
+## 1.4.1 - 2026-12-01
 
 ### Changed
 
